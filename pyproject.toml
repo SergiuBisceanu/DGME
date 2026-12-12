@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "donor-guided-margin-editing"
-version = "0.5.1"
+version = "0.5.2"
 description = "Reference implementation of donor-guided margin editing"
 readme = "README.md"
+license = "LicenseRef-DGME-All-Rights-Reserved"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{name = "Sergiu Alexandru Bîsceanu"}]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
@@ -14,6 +16,11 @@ dependencies = ["numpy>=1.26", "scipy>=1.11"]
 [project.optional-dependencies]
 kernels = ["tinygrad==0.14.0"]
 native = ["torch>=2.6", "transformers>=4.57", "tokenizers>=0.22", "safetensors>=0.4"]
+
+[project.urls]
+Repository = "https://github.com/SergiuBisceanu/DGME"
+Paper = "https://github.com/SergiuBisceanu/DGME/blob/main/paper/DGME-paper.pdf"
+Documentation = "https://github.com/SergiuBisceanu/DGME/blob/main/METHOD.md"
 
 [project.scripts]
 dgme-example = "dgme.method.example:main"

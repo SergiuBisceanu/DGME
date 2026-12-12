@@ -1,11 +1,46 @@
-"""Regression cases for table identities, shared baselines, and highlighted results."""
+"""Regression cases for diagram labels, table identities, and highlighted results."""
 
 from pathlib import Path
 import unittest
 
-from verify import read, table_layout
+from verify import read, table_layout, verify_pipeline
 
 HERE = Path(__file__).resolve().parent
+
+
+class PipelineTests(unittest.TestCase):
+    diagram = r"""
+    \foreach \x/\i/\v in {1/1/A, 2/2/B, 3/3/B, 4/4/A}{
+        \node at (\x,4) {$q_{\i}$};
+        \node at (\x,3) {$\v$};
+    }
+    \foreach \x in {2,4}{\draw[selectedmark] (\x-.2,2.8) -- (\x+.2,2.8);}
+    \foreach \x/\i in {5/1, 6/2, 7/3}{
+        \node at (\x,2) {$t_{\i}$};
+    }
+    \foreach \x in {6,7}{\draw[selectedmark] (\x-.2,1.8) -- (\x+.2,1.8);}
+    """
+
+    def test_move_labels_with_marks(self):
+        verify_pipeline(self.diagram)
+        moved = self.diagram.replace("2/2/B", "2.5/2/B").replace("{2,4}", "{4,2.50}")
+        verify_pipeline(moved.replace("7/3", "8/3").replace("{6,7}", "{6,8}"))
+
+    def test_wrong_labels(self):
+        for src, dst in (
+            ("3/3/B", "3/3/A"),
+            ("5/1", "5/2"),
+            ("4/4/A", "3/4/A"),
+            (r"$\v$", "$A$"),
+            (r"$t_{\i}$", "$t_1$"),
+        ):
+            with self.subTest(src=src), self.assertRaisesRegex(ValueError, "labels"):
+                verify_pipeline(self.diagram.replace(src, dst))
+
+    def test_wrong_or_missing_marks(self):
+        for src, dst in (("{2,4}", "{3,4}"), ("{6,7}", "{5,7}"), ("selectedmark", "plain")):
+            with self.subTest(src=src), self.assertRaisesRegex(ValueError, "underlines"):
+                verify_pipeline(self.diagram.replace(src, dst))
 
 
 class TablePresentationTests(unittest.TestCase):

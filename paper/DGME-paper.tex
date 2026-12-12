@@ -71,7 +71,7 @@
 {\centering\normalsize\scshape Abstract\par}\vspace{4pt}
 \fontsize{9.5}{11.6}\selectfont\normalfont
 \noindent
-Donor-guided margin editing (DGME) uses one language model to select examples or token positions for a low-rank edit to another. For two answer tokens, we derive the minimum-norm edit that shifts their score difference by a prescribed linear function before normalization. For code, we extract directions from a margin gradient and fit their coefficients by convex optimization. On 128 private Python functions, rank-16 DGME on Qwen3.6-35B-A3B passed 343 of 384 evaluations across three training draws at 2,048 tokens (89.3\%). Rank-16 attention LoRA passed 239 (62.2\%) and led at 256 tokens. The unedited model passed 115 of 128 functions (89.8\%). On 48 LeetCode problems at 2,048 tokens, DGME passed 83 of 144 evaluations and LoRA at the same matrix passed 72. After loading and token selection, mean fit times were 8.7 and 64.7 seconds, respectively. On the same problems with a routed 30B model and fresh training draws, DGME passed 76, attention LoRA 54 and same-site LoRA 81.
+Donor-guided margin editing (DGME) uses one language model to select examples or token positions for a low-rank update to another model's final feed-forward projection. For two answer tokens, we derive the minimum-norm update for a prescribed linear change in their score difference before normalization. For code, we extract directions from a margin gradient and fit their coefficients by convex optimization. On 128 private Python functions at 2,048 tokens, rank-16 DGME on Qwen3.6-35B-A3B passed 89.3\% of evaluations, compared with 62.2\% for rank-16 attention LoRA and 89.8\% for the unedited model. Attention LoRA led at 256 tokens. On 48 LeetCode problems at 2,048 tokens, DGME passed 83 of 144 evaluations across three training draws and LoRA at the same projection passed 72. After loading and token selection, mean fit times were 8.7 and 64.7 seconds, respectively. On the same problems with a routed 30B model, DGME passed 76, attention LoRA 54 and same-site LoRA 81.
 \end{minipage}
 \end{center}
 \begin{center}
@@ -83,60 +83,65 @@ Donor-guided margin editing (DGME) uses one language model to select examples or
 
 
 \section{Editing one language model with another}
-What does one language model contribute to the training of another? In DGME the \emph{donor LLM} selects labeled questions or marks the tokens it finds difficult to predict in a reference program. The answers come from the training set. The \emph{grafted LLM} supplies its own activations and output weights. A fitting algorithm turns these into a change to one weight matrix. This is offline supervised learning. Once fitted, the model answers on its own. We call its original checkpoint the \emph{parent}.
+What can one language model teach another? In DGME the \emph{donor LLM} chooses labeled questions or marks tokens it finds difficult to predict in a reference program. The training set supplies the answers. We fit the edit offline using the activations and output weights of the \emph{grafted LLM}. This is supervised learning. The edited model runs on its own.\footnote{Code and benchmark records are available at \href{https://github.com/SergiuBisceanu/DGME}{github.com/SergiuBisceanu/DGME}.} We call the original model the \emph{parent}.
 
-The quantity we want to change is a token's \emph{margin}, its score before softmax minus a rival's score. Consider a rank-one update $uw^\top$ to a matrix with input $x$. It adds $u(w^\top x)$ to the hidden state. The \emph{writer} $u$ sets the direction of the change. The \emph{reader} $w$ determines the size and sign of the change for each input. One direction suffices for a fixed pair of tokens. In code, the competing tokens change from one position to the next.
+The \emph{margin} between two tokens is the difference between their scores before softmax. A rank-one update $uw^\top$ adds $u(w^\top x)$ to the hidden state for input $x$. The \emph{writer} $u$ sets the direction. The \emph{reader}~$w$ sets the size and sign of the change. One direction suffices for two fixed labels. In code, the competing tokens change with the prefix.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \setlength{\parindent}{0pt}
 \noindent\rule{\linewidth}{.4pt}\par\vspace{4pt}
 \begin{tikzpicture}[x=.01\linewidth,y=1cm,font=\small,inner sep=0pt,
-  prose/.style={anchor=north west,align=left,text width=.29\linewidth},
-  follow/.style={->,>=stealth,line width=.55pt}]
-  \path[use as bounding box] (0,.26) rectangle (100,4.76);
-  \foreach \x/\head in {0/Donor selects,35/Fit on the grafted model,70/Edited model answers}{
-    \node[anchor=west,font=\small\bfseries] at (\x,4.58) {\head};
-    \draw[black!45,line width=.36pt] (\x,4.31) -- +(29,0);
+  prose/.style={anchor=north west,align=left,text width=.30\linewidth},
+  follow/.style={->,>=stealth,line width=.6pt},
+  sub/.style={anchor=west,font=\footnotesize\scshape},
+  selectedmark/.style={dgmecrimson,line width=1.1pt}]
+  \path[use as bounding box] (0,.18) rectangle (100,4.76);
+  \foreach \x/\head in {0/Donor selects,34/Fit one projection,69/After the edit}{
+    \node[anchor=west,font=\small\bfseries] at (\x,4.56) {\head};
+    \draw[black!55,line width=.36pt] (\x,4.30) -- +(30,0);
+    \draw[black!32,line width=.30pt] (\x,2.38) -- +(30,0);
   }
-  \node[anchor=west,font=\footnotesize\scshape] at (0,4.03) {Binary DGME};
-  \foreach \x/\i/\v in {2.7/1/A,10.2/2/B,17.7/3/B,25.2/4/A}{
+  \node[sub] at (0,4.00) {Labeled questions};
+  \foreach \x/\i/\v in {2.7/1/A,10.6/2/B,18.5/3/B,26.4/4/A}{
     \node at (\x,3.54) {$q_{\i}$};
-    \node at (\x,3.12) {$\v$};
+    \node at (\x,3.04) {$\v$};
   }
-  \foreach \x in {10.2,25.2}{\draw[line width=1.05pt] (\x-2.0,2.88) -- (\x+2.0,2.88);}
-  \draw[follow] (30.4,3.41) -- (33.0,3.41);
-  \node[prose] at (35,3.94) {The output rows for $A$ and $B$ give one direction. Fit its reader.};
-  \draw[follow] (65.4,3.41) -- (68.0,3.41);
-  \node[anchor=west,font=\footnotesize] at (70,4.03) {Example margin $z_A-z_B$};
-  \draw[black!55,line width=.45pt] (70,3.16) -- (99,3.16);
-  \draw[black!55] (84.5,3.07) -- (84.5,3.25);
-  \draw[follow] (76.9,3.38) -- (92.0,3.38);
-  \draw[fill=white,line width=.65pt] (76.9,3.16) circle (1.7pt);
-  \fill (92,3.16) circle (1.7pt);
-  \node[anchor=south,font=\footnotesize] at (76.9,3.48) {before};
-  \node[anchor=south,font=\footnotesize] at (92,3.48) {after};
-  \node[anchor=north west,font=\footnotesize] at (70,3.0) {$B$ wins};
-  \node[anchor=north,font=\footnotesize] at (84.5,3.0) {$0$};
-  \node[anchor=north east,font=\footnotesize] at (99,3.0) {$A$ wins};
-  \foreach \x in {0,35,70}{\draw[black!30,line width=.30pt] (\x,2.53) -- +(29,0);}
-  \node[anchor=west,font=\footnotesize\scshape] at (0,2.24) {Code DGME};
-  \foreach \x/\i in {3/1,10.5/2,18/3}{
-    \draw[black!50,line width=.4pt] (\x-2.35,1.42) rectangle (\x+2.35,1.93);
-    \node at (\x,1.68) {$t_{\i}$};
+  \foreach \x in {10.6,26.4}{\draw[selectedmark] (\x-2.15,2.78) -- (\x+2.15,2.78);}
+  \draw[follow] (29.5,3.19) -- (32.6,3.19);
+  \node[sub] at (34,4.00) {One direction};
+  \node[prose] at (34,3.71) {Fit one reader to favor $A$ on some inputs and $B$ on others.};
+  \draw[follow] (64.5,3.19) -- (67.6,3.19);
+  \node[anchor=west,font=\footnotesize] at (69,4.00) {Margin $z_A-z_B$ on $q_4$};
+  \draw[black!65,line width=.45pt] (69,3.13) -- (99,3.13);
+  \draw[black!65] (84,3.03) -- (84,3.23);
+  \draw[follow,dgmecrimson] (76.3,3.30) -- (91.7,3.30);
+  \draw[fill=white,line width=.65pt] (76.3,3.13) circle (1.7pt);
+  \fill[dgmecrimson] (91.7,3.13) circle (1.9pt);
+  \node[font=\footnotesize] at (76.3,3.59) {before};
+  \node[font=\footnotesize,text=dgmecrimson] at (91.7,3.59) {after};
+  \node[anchor=west,font=\footnotesize] at (69,2.76) {$B$ wins};
+  \node[font=\footnotesize] at (84,2.76) {$0$};
+  \node[anchor=east,font=\footnotesize] at (99,2.76) {$A$ wins};
+  \node[sub] at (0,2.07) {Reference program};
+  \foreach \x/\i in {2.7/1,10.6/2,18.5/3}{
+    \draw[black!55,line width=.4pt] (\x-2.35,1.14) rectangle (\x+2.35,1.68);
+    \node at (\x,1.41) {$t_{\i}$};
   }
-  \node at (25.5,1.68) {$\ldots$};
-  \foreach \x in {10.5,18}{\draw[line width=1.05pt] (\x-2.35,1.30) -- (\x+2.35,1.30);}
-  \node[anchor=north west,font=\footnotesize] at (0,1.12) {Tokens in a reference program};
-  \draw[follow] (30.4,1.64) -- (33.0,1.64);
-  \node[prose] at (35,2.20) {Find the leading directions of the margin gradient. Fit their readers jointly.};
-  \draw[follow] (65.4,1.64) -- (68.0,1.64);
-  \node[prose] at (70,2.20) {Generate a program for a new task. Check it on held-out inputs.};
+  \node at (26.4,1.41) {$\ldots$};
+  \foreach \x in {10.6,18.5}{\draw[selectedmark] (\x-2.35,1.01) -- (\x+2.35,1.01);}
+  \node[anchor=west,font=\footnotesize] at (0,.60) {One box per token};
+  \draw[follow] (29.5,1.36) -- (32.6,1.36);
+  \node[sub] at (34,2.07) {Up to $r$ directions};
+  \node[prose] at (34,1.79) {Fit the readers jointly to favor each marked token over its strongest rival.};
+  \draw[follow] (64.5,1.36) -- (67.6,1.36);
+  \node[sub] at (69,2.07) {New coding problem};
+  \node[prose] at (69,1.79) {Run the generated program. It must pass every test.};
 \end{tikzpicture}\par
 \refstepcounter{figure}\label{fig:pipeline}
-{\small\textbf{Figure \thefigure.} Underlines mark the questions or code positions selected by the donor. At each marked code position, the grafted model compares the reference token with its strongest alternative. Both procedures edit the same output projection in the 35B model.}\par\vspace{3pt}
+{\small\textbf{Figure \thefigure.} Underlines mark the donor's selections. The example edit changes the answer on $q_4$ from $B$ to the correct label $A$. Both rows use the same projection in the 35B model.}\par\vspace{3pt}
 \noindent\rule{\linewidth}{.4pt}
-\end{minipage}\par\medskip
+\end{minipage}\par\smallskip
 
-\paragraph{Relation to earlier methods} DGME draws on small-model data selection~\dgmeCite{\citep{s2l}} and direct weight editing by an LLM~\dgmeCite{\citep{wsp}}. ROME writes a rank-one change to a feed-forward matrix~\dgmeCite{\citep{rome}}. MEND learns a transformation of edit gradients~\dgmeCite{\citep{mend}}. Low-rank adaptation (LoRA) trains both factors~\dgmeCite{\citep{lora}}, and LoRA-GA initializes them to approximate the first full-weight gradient step~\dgmeCite{\citep{loraga}}. LoReFT learns a low-rank intervention on hidden states~\dgmeCite{\citep{reft}}.
+\paragraph{Relation to earlier methods} DGME draws on data selection by a smaller model~\dgmeCite{\citep{s2l}} and direct weight editing by an LLM~\dgmeCite{\citep{wsp}}. ROME writes a rank-one update to a feed-forward matrix~\dgmeCite{\citep{rome}}. MEND learns to transform edit gradients~\dgmeCite{\citep{mend}}. Low-rank adaptation (LoRA) trains both factors~\dgmeCite{\citep{lora}}. LoRA-GA initializes them to approximate the first full-weight gradient step~\dgmeCite{\citep{loraga}}. LoReFT intervenes on hidden states~\dgmeCite{\citep{reft}}.
 \section{The DGME update}\label{sec:method}
 \paragraph{Why the last matrix?} At a fixed prefix, changing the output projection of the final feed-forward block leaves its inputs and routing weights fixed. Only normalization and token scoring follow. This lets us calculate exactly how a proposed edit changes a pair of scores. On Qwen3.6-35B-A3B the final shared expert maps 512 features to 2,048 hidden coordinates. With input features $h$ and gate $g$, a projection change $\Delta W$ shifts the hidden state by $\Delta W x$, where $x=gh$. For a dense block $x=h$. In the routed 30B model we apply one update to all final experts. Then $x$ is the routing-weighted sum of their inputs.\footnote{On Pythia-70M we ranked six candidate matrices by the product of matrix and margin-gradient Frobenius norms. Both the full gradient and its rank-16 truncation selected the penultimate projection on both draws. That site gave the highest mean next-token accuracy. The final projection gave the lowest mean log loss, the primary endpoint.}
 
@@ -273,9 +278,9 @@ Test panel & Token limit & Evaluations & DGME & Rival-update DGME & Same-site Lo
 
 On the 24 contest problems, raising the cap from 2,048 to 4,096 lifted the parent from seven passes to eleven. The pass counts for DGME and the two rank-16 LoRA controls held steady. On 24 private functions, donor selection beat count-matched random selection 56 to 51 at 512 tokens and trailed 62 to 63 at 2,048 (Table~\ref{tab:external}).
 
-On the 48 LeetCode problems, ordinary DGME, rival-update DGME and same-site LoRA took 8.7, 25.9 and 64.7 seconds per fit after loading and token selection. All three decoded at about 16.6 tokens per second. Mean times per answer were 50.4, 51.4 and 53.9 seconds, respectively. Ordinary DGME also passed 16 more evaluations than single-site LoReFT at 512 tokens and 40 more at 2,048 (Table~\ref{tab:loreft}). The 35B comparison on these problems covered edited models only.
+On the 48 LeetCode problems, ordinary DGME, rival-update DGME and same-site LoRA took 8.7, 25.9 and 64.7 seconds per fit after loading and token selection. DGME captured features once. LoRA recomputed them in each of two epochs. All three decoded at about 16.6 tokens per second, averaging 50.4, 51.4 and 53.9 seconds per answer. Ordinary DGME passed 16 more evaluations than LoReFT at 512 tokens and 40 more at 2,048 (Table~\ref{tab:loreft}). This 35B panel compared edited models only.
 
-\paragraph{Replication on a routed mixture of experts} We kept the 48 LeetCode problems and drew three fresh sets of 64 MBPP programs. On Qwen3-30B-A3B-Instruct-2507, the single-site methods share one update across the 128 final experts. Attention LoRA trains query and value projections in all 48 layers. At 2,048 tokens DGME gained 24 passes and lost two against attention LoRA. Same-site LoRA led DGME by five passes and matched the parent's 56.25\% pass rate. Both single-site methods averaged 6.1 seconds per fit, compared with 57.1 for attention LoRA (Table~\ref{tab:routed-code}).
+\paragraph{Replication on a routed mixture of experts} We kept the 48 LeetCode problems and drew three new sets of 64 programs from the same MBPP pool. On Qwen3-30B-A3B-Instruct-2507, the single-site methods share one update across the 128 final experts. Both reused cached features and each fit included the cost of capture. They averaged 6.1 seconds per fit against 57.1 for attention LoRA across 48 layers. At 2,048 tokens DGME gained 24 passes and lost two against attention LoRA. Same-site LoRA led DGME by five passes and matched the parent's 56.25\% pass rate (Table~\ref{tab:routed-code}).
 
 \begin{tabblock}
 \tabcaption{tab:code-ranks}{DGME and attention LoRA at ranks eight and sixteen}
@@ -392,7 +397,7 @@ Paired 95\% interval & $[-1.33,0.65]$ & $[2.85,5.91]$ & $[1.55,4.76]$\\\bottomru
 \end{tabblock}
 Across eight binary tasks, ordinary DGME answered 112 more questions correctly than same-site LoRA on the shared-expert 35B and 81 more on the routed 30B. Same-site LoRA led by eight on Arete. On four additional Arete tasks in forward order, DGME scored 551/640 with 32 training examples per task and tuned LoRA scored 550/640 with all 80. DGME took 15.4 seconds and 3.63\,kJ for a cold four-edit run, compared with 24.7 seconds and 8.20\,kJ for LoRA (medians).
 
-\paragraph{What the donor contributes} ATLAS groups agent trajectories by strategy~\dgmeCite{\citep{atlas}}. For two-choice ARC-Challenge~\dgmeCite{\citep{arc}}, we grouped questions by the first occurrence of \emph{what}, \emph{which}, \emph{how} or \emph{why}, with a fifth group for the rest. On Qwen3-0.6B-Base, balancing these groups gave 79.04\% accuracy. Class-balanced random selection gave 77.80\% with the same budget of 32 questions and 16 fits per rule (Table~\ref{tab:selector-repair}).
+\paragraph{What the donor contributes} ATLAS groups agent trajectories by strategy~\dgmeCite{\citep{atlas}}. For two-choice ARC-Challenge~\dgmeCite{\citep{arc}}, we grouped questions by the first occurrence of \emph{what}, \emph{which}, \emph{how} or \emph{why}, with a fifth group for the rest. On Qwen3-0.6B-Base, balancing question forms gave 79.04\% accuracy, adding donor confidence gave 78.61\% and class-balanced random selection gave 77.80\%. Each rule used 32 questions per fit and 16 fits (Table~\ref{tab:selector-repair}).
 
 \paragraph{After expert pruning} We removed 32 of 256 routed experts in each of the 35B model's 40 layers. The router still selected eight experts per token. We fitted each repair on 16 questions per task. On the 128 development questions, the intact and pruned models each chose the correct label 122 times, yet both predicted two newlines as the first token every time. DGME preserved every choice of the pruned model and emitted the correct label as its first token on 30 questions. Distillation, alone or with the label objective, produced zero such first tokens. On 64 off-task prompts the mean divergence from the teacher rose from 0.249 nats after pruning to 0.325 after DGME (Table~\ref{tab:pruning}).
 

@@ -1,15 +1,17 @@
-PRIVATE RESEARCH MATERIAL — ALL RIGHTS RESERVED
+DGME — Copyright and reuse
 
-This repository contains derived results and supporting research material from a
-private project. It must remain private. No open-source, public-distribution or
-sublicensing permission is granted by this file.
+Author: Sergiu Alexandru Bîsceanu
+First published in 2026
 
-Access is limited to people authorized by the applicable rights holders. Do not
-publish, redistribute, mirror, disclose or reuse this material outside that
-authorization. Existing agreements and rights in upstream code, models, datasets,
-outputs and other third-party materials remain in effect; possession of this
-repository grants no additional rights in them.
+The original software, manuscript, figures and accompanying research material
+are published for inspection and scientific review. All rights in that material
+are reserved. This notice does not grant an open-source or Creative Commons
+license for the original work.
 
-Attribution and applicable upstream terms must be recorded in NOTICE before
-external sharing is considered. Any broader use requires written permission from
-the relevant rights holders.
+Rights available under applicable law, GitHub's Terms of Service and any
+separate agreements remain unchanged. For permission to reuse original
+material beyond those rights, contact sbisceanu@cloudbasesolutions.com.
+
+Third-party material retains its own terms. In particular, the underlying
+MBPP examples are available under CC BY 4.0. See NOTICE for attribution,
+changes to the examples and the scope of the accompanying data.

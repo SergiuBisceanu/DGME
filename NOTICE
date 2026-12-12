@@ -40,10 +40,10 @@ See METHOD.md for the mathematical precedents for the edit. The LP variant
 draws on Nathan Barry's use of a linear program to fit a reader for a weight edit:
 https://nathan.rs/posts/weight-space-lp/
 
-Distribution scope and additional attribution
-The private LICENSE governs the project's original material. Upstream material
-retains its own terms. Public benchmark names refer to the availability of the
-underlying tasks. They do not change this checkout's distribution terms.
+Scope of the release
+The copyright notice in LICENSE applies to the project's original material.
+Upstream material retains its own terms. The author of the study is Sergiu
+Alexandru Bîsceanu. The company affiliation acknowledges the research setting.
 
 MBPP snapshot used for the adapted training pool
 https://huggingface.co/datasets/google-research-datasets/mbpp/tree/4bb6404fdc6cacfda99d4ac4205087b89d32030c

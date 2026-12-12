@@ -2,43 +2,57 @@
 
 **Sergiu Alexandru Bîsceanu** · [Cloudbase Solutions](https://cloudbase.it/about-2/)
 
-[Paper (PDF)](paper/DGME-paper.pdf) · [LaTeX source](paper/DGME-paper.tex) · [Method and implementation](METHOD.md) · [Evidence for every table and figure](benchmarks/paper_evidence/README.md)
+[Paper](paper/DGME-paper.pdf) · [LaTeX](paper/DGME-paper.tex) · [Method](METHOD.md) · [Data](DATA.md) · [Evidence for each table and figure](benchmarks/paper_evidence/README.md)
 
-DGME fits a low-rank change to the final feed-forward projection of a language model. On the 35B model, this changes one matrix. On the routed 30B model, the same change applies to every final-layer expert. A **donor model** selects labeled questions or marks tokens it finds difficult to predict in reference programs. The **grafted model** supplies the activations and output weights for the fit. Training uses the answers in the dataset. At inference the edited model runs on its own.
+**Can a small language model help train a larger one by choosing where it should learn?** In DGME, a donor model selects labeled questions or marks tokens it finds difficult to predict in reference programs. The training set supplies the answers. The model being edited supplies the activations and output weights. We fit a low-rank change to its final feed-forward projection and merge it into the model. The donor has no role at inference.
 
-For a decision between two labels, their output weights determine one direction in the hidden state. DGME fits how far to move in that direction for each input. For code, the reference token and its strongest rival can change at every position. DGME takes up to the requested number of directions from the gradient of the margin loss, then solves a convex fit for their coefficients. The implementation supports rank one, eight, sixteen and other ranks up to the dimensions of the chosen matrix.
+On **48 LeetCode problems**, rank-16 DGME on Qwen3.6-35B-A3B passed **83 of 144 evaluations** across three training draws. Rank-16 LoRA at the same projection passed 72. After model loading and token selection, the two implementations averaged **8.7 and 64.7 seconds per fit**, respectively. Both generated about 16.6 tokens per second.
 
-## Check the paper
+## How the edit works
 
-From the repository root, one command verifies the printed tables and figures using the included records. It requires Python 3.11 or later and runs without a GPU, model weights or network access.
+A token’s **margin** is its score minus the score of a competing token. With two fixed labels, the difference between their output vectors gives a single direction in which to move the hidden state. A learned **reader** sets the size and sign of that movement for each input.
+
+![Figure 1. The donor marks questions q2 and q4, or tokens in a reference program. The binary edit shifts the prediction for q4 from B to A. The code edit fits up to r directions and is evaluated by running the generated program.](paper/figure-1.png)
+
+In code, both the reference token and its strongest competitor change with the prefix. DGME finds up to *r* directions from the gradient of the margin loss, then fits their readers jointly by convex optimization. The [method guide](METHOD.md) derives the update and shows how to fit and merge it.
+
+## Coding results
+
+Each count gives the number of programs that passed every test. Each rank-16 method used three training draws of 64 programs and answered each problem once per draw. The methods shared draws within each panel. The 30B replication used new draws from the same training pool. Bold marks the better score between the two edits in each row.
+
+| Model and test set | Token cap | DGME passes | LoRA passes | LoRA placement |
+| --- | ---: | ---: | ---: | --- |
+| 35B · 128 private functions | 256 | 130/384 | **232/384** | Attention |
+| 35B · 128 private functions | 2,048 | **343/384** | 239/384 | Attention |
+| 35B · 48 LeetCode problems | 2,048 | **83/144** | 72/144 | Same projection |
+| 30B · same 48 LeetCode problems | 2,048 | **76/144** | 54/144 | Attention |
+| 30B · same 48 LeetCode problems | 2,048 | 76/144 | **81/144** | Same projection |
+
+At 2,048 tokens DGME gained **27.1 percentage points** over attention LoRA on the private 35B panel (paired 95% interval 20.1 to 34.1). On the public 30B panel it gained **15.3 points** (adjusted interval 5.6 to 27.1). The intervals resample problems, keeping the three draws together.
+
+The unedited 35B solved 115/128 private functions. The unedited 30B solved 27/48 LeetCode problems. Each answered once per problem. The 35B LeetCode study compared edited models only.
+
+### What changes the result?
+
+**Token budget.** Attention LoRA led at 256 tokens on the private functions. DGME led at 512, 1,024 and 2,048. Of the 124 evaluations where attention LoRA passed and DGME ran out of tokens at 256, DGME passed 110 at 2,048. [Paired analysis](analysis/paired.py)
+
+**Placement.** On the 35B, DGME changes the output projection of the final shared expert. Same-site LoRA trains both low-rank factors at that projection. The attention baseline trains query and value projections in ten layers. Its adapter stores 2,048,000 numbers, against 40,960 for DGME at the same rank.
+
+**Feature reuse.** On the 35B, DGME captured features once and same-site LoRA recomputed them in each of two epochs. On Qwen3-30B-A3B-Instruct-2507, both methods shared one update across the final layer’s routed experts and reused cached features. Each averaged 6.1 seconds per fit including feature capture. Attention LoRA across all 48 layers took 57.1 seconds.
+
+### When to use DGME
+
+DGME is a good candidate when you need several small edits to a loaded model and have labeled examples or reference programs. Check the unedited model and LoRA at the same projection under your deployment token limit. Count both newly solved problems and previously correct answers the edit breaks. [Comparison with the unedited model](analysis/parent_comparison.py)
+
+## Verify the paper
+
+From the repository root, the following command checks the tables and figures against the bundled records. It needs Python 3.11 or later and runs without a GPU, model weights or network access.
 
 ```sh
 python benchmarks/paper_evidence/verify.py --tex paper/DGME-paper.tex
 ```
 
-The [evidence index](benchmarks/paper_evidence/README.md) identifies which entries come from individual answers and which come from recorded summaries. [Data and access](DATA.md) lists the inputs needed to execute the tests again.
-
-## Coding results
-
-Each count gives the number of answers that passed every execution test. Within a panel, the rank-16 methods used the same three draws of 64 training programs. Each fitted model answered every problem once. The 30B replication used fresh draws. Bold marks the higher score among the two edits in each row.
-
-| Model and test set | Token cap | DGME passes | LoRA placement | LoRA passes |
-| --- | ---: | ---: | --- | ---: |
-| 35B · 128 private functions | 256 | 130/384 | Attention | **232/384** |
-| 35B · 128 private functions | 2,048 | **343/384** | Attention | 239/384 |
-| 35B · 48 LeetCode problems | 2,048 | **83/144** | Same site | 72/144 |
-| 30B · same 48 LeetCode problems | 2,048 | **76/144** | Attention | 54/144 |
-| 30B · same 48 LeetCode problems | 2,048 | 76/144 | Same site | **81/144** |
-
-At 2,048 tokens DGME gained **27.1 percentage points** over attention LoRA on the private 35B panel (paired 95% interval 20.1 to 34.1). On the public 30B panel it gained **15.3 points** (adjusted interval 5.6 to 27.1). The unedited checkpoints were evaluated once per problem and passed 115/128 and 27/48, respectively. The 35B LeetCode study compared edited models only. The reported intervals resample problems while keeping their training draws together.
-
-**Placement and cost.** On Qwen3.6-35B-A3B, DGME updates the final shared expert’s output projection. Same-site LoRA trains both low-rank factors at that projection. Attention LoRA trains query and value projections in ten layers. On the 35B LeetCode panel, DGME and same-site LoRA took 8.7 and 64.7 seconds per fit after loading and token selection. Both generated about 16.6 tokens per second. On Qwen3-30B-A3B-Instruct-2507, the single-site methods share one update across the final layer’s routed experts. Both fitted in 6.1 seconds, compared with 57.1 for attention LoRA across all 48 layers.
-
-### When to use DGME
-
-DGME is a good candidate when you need several edits to a loaded model, can access the final feed-forward projection and have labeled examples or reference programs. On the 35B, the rank-16 factors stored 40,960 entries, one fiftieth of the tested attention LoRA adapter. The time to fit an edit and the time to generate an answer measure different costs.
-
-Test at the token limit you plan to serve. On the private 35B panel the lead changed hands between 256 and 512 tokens. Among the 124 evaluations that only attention LoRA passed while DGME hit the 256-token limit, DGME passed 110 at 2,048. Include the unedited checkpoint and a LoRA fit at the same projection when choosing an edit. The [paired analysis](analysis/paired.py) reports all four measured budgets.
+The [evidence index](benchmarks/paper_evidence/README.md) distinguishes individual observations from historical summaries. [Data and access](DATA.md) lists the inputs needed to execute the tests again.
 
 ## Fit an edit on CPU
 
@@ -93,6 +107,6 @@ Reinstall after changing the implementation. The verifier compares installed sou
 
 Sergiu Alexandru Bîsceanu. *Donor-guided margin editing*. Research manuscript, 2026. [Citation metadata](CITATION.cff)
 
-## Attribution and terms
+## Attribution and reuse
 
-Sergiu Alexandru Bîsceanu developed DGME using computing resources at Cloudbase Solutions. This is a private review copy. The current [distribution terms](LICENSE) reserve rights in the original work. Upstream code, model and dataset attributions are listed separately. [License](LICENSE) · [Source notices](NOTICE)
+Sergiu Alexandru Bîsceanu developed DGME using computing resources at Cloudbase Solutions. The original paper, software and research material are available for public review with rights reserved. Third-party material retains its own terms, including CC BY 4.0 for the underlying MBPP examples. [Copyright and reuse](LICENSE) · [Sources and attribution](NOTICE)

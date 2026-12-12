@@ -1,6 +1,6 @@
 # Original binary comparison
 
-The first binary table scores each grafted model on 2,560 questions, with four successive task edits in each of two panels. The forward sequence is the reported endpoint. The four columns are the unedited checkpoint, fixed hinge, same-site LoRA 1 and DGME 1. At each position the native BF16 model scores the two answer tokens. A negative first-minus-second logit margin selects the second answer. A tie selects the first.
+The first binary table scores each grafted model on 2,560 questions, with four successive task edits in each of two panels. The forward sequence is the reported endpoint. The original replay covers the unedited checkpoint, fixed hinge, same-site LoRA 1 and DGME 1. The [paper evidence check](paper_evidence/README.md) also covers the rival-update row. At each position the native BF16 model scores the two answer tokens. A negative first-minus-second logit margin selects the second answer. A tie selects the first.
 
 ## Reproduce the table on CPU
 

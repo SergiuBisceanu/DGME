@@ -638,7 +638,40 @@ def chart_for(tex, figure):
     return tex[tex.rindex(r"\begin{tikzpicture}", 0, label) : label]
 
 
+def verify_pipeline(chart):
+    """Match Figure 1 underlines to the labels in each row, independent of spacing."""
+    rows = re.split(r"\\foreach\s+\\x/\\i(?:/\\v)?\s+in\s*\{", chart)[1:]
+    require(len(rows) == 2, "Figure 1 needs a question row and a token row")
+    for row, name, labels, selected, nodes in (
+        (rows[0], "question", ["1/A", "2/B", "3/B", "4/A"], ["2/B", "4/A"],
+         (r"$q_{\i}$", r"$\v$")),
+        (rows[1], "token", ["1", "2", "3"], ["2", "3"], (r"$t_{\i}$",)),
+    ):
+        entries, _, body = row.partition("}")
+        points = []
+        for entry in entries.split(","):
+            x, _, label = entry.partition("/")
+            points.append((float(x), label.strip()))
+        positions = dict(points)
+        require(
+            len(positions) == len(labels)
+            and [label for _, label in sorted(points)] == labels
+            and all(node in body for node in nodes),
+            f"Figure 1 {name} labels differ",
+        )
+        marks = re.findall(
+            r"\\foreach\s+\\x\s+in\s*\{([^}]+)\}\s*\{\s*\\draw\[selectedmark\]", body
+        )
+        require(len(marks) == 1, f"Figure 1 needs one set of {name} underlines")
+        marked = sorted(float(x) for x in marks[0].split(","))
+        require(
+            [positions.get(x) for x in marked] == selected,
+            f"Figure 1 {name} underlines differ",
+        )
+
+
 def verify_figures(tex, data):
+    verify_pipeline(chart_for(tex, "pipeline"))
     chart = chart_for(tex, "rank")
     markers = {"1": " +(0,2.7pt)", "8": " +(-1.6pt,-1.6pt)", "16": " circle (1.65pt)"}
     for rank, values in data["figure2"]["unscaled_singular_values"].items():
@@ -701,10 +734,6 @@ def verify_figures(tex, data):
             all(mark in chart for mark in marks),
             f"Figure 5 event or bar differs on timeline {idx + 1}",
         )
-    require(
-        "2.7/1/A,10.2/2/B,17.7/3/B,25.2/4/A" in chart_for(tex, "pipeline"),
-        "Figure 1 schematic changed",
-    )
 
 
 def column_span(cell):
