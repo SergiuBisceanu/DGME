@@ -1,0 +1,9 @@
+# Donor selection, matrix placement and four-bit benchmark ledgers
+
+Run `python benchmarks/panel_checks/verify.py` from the package root with NumPy installed. The command verifies the six compressed ledgers against the manifest, prints each arm's unique successes and denominator, and recomputes 69 paired contrasts and confidence intervals from the individual verdicts. The manifest includes the original scorecard and ledger digests plus the available protocol and verification digests.
+
+The three BF16 coding studies use the same anonymous function identifiers. The four-bit 35B sample retains these identifiers for its eight selected functions. The parent answered once per function. Comparisons pair that verdict with each of the three preselected training draws. The binary 70M studies have separate source numbers in their fixed and fresh panels. Each binary parent answered once and the edited states used two training draws.
+
+A coding `pass` means that the emitted program passed the full private suite at the indicated token budget. `steps` counts the observed prefix and `stop` records EOS or the limit. `trace_seconds` is the duration of the entire 2,048-token trace, including when a shorter prefix is graded. Binary `pass` means that the higher-scoring of the two label tokens matched the reference. The stratum combines the task and reference label. These public files contain verdicts and group identifiers. The private function specifications, answers, and executable hidden tests are retained by the author.
+
+Task-clustered intervals average the fixed training draws within each item and resample within its stratum, using the original 20,000 draws and seed. The two primary four-bit 35B intervals at 2,048 tokens have 97.5% coverage each. All other displayed intervals have 95% coverage.

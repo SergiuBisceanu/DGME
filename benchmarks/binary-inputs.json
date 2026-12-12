@@ -1,0 +1,12 @@
+{
+  "matched-lora/panel-a/run/predictions.json": "d9c7392824c33a4d072f425a2108e3a8785aa0ba2dbeba45b41db4f7f3255072",
+  "matched-lora/panel-b/run/predictions.json": "1ea7d76ed1488861ec8b723a70e830057eeb1fd944f2559a8301778c3e2150fe",
+  "moe-routed-only/runs/panel-a/run/predictions.json": "cf56fc2c6cd9f2b6445a6504bf9077e8131c293ba586b66f4ba0aae82e3dc4dc",
+  "moe-routed-only/runs/panel-b/run/predictions.json": "d0d60add70994e6e9b4cfb98bc3df554f7162e7d7325e22e72e1a86101919762",
+  "moe-transfer/runs/panel-a/run/predictions.json": "dc304526e2e6eb27c5df85cc2733b5b092d4754d07d6a3b8fa49b069c0a4b02c",
+  "moe-transfer/runs/panel-b/run/predictions.json": "6efac235769c85989a96ae8e063778fadda291aee5dc64dd8160397d7a93e71d",
+  "panel-a/panel.json": "437d4bbc52634bc19507720a715277f93247b74897a278d59df5233799b3adfd",
+  "panel-a/run/predictions.json": "e1660e862fac35df037492953b7be06fa7209b9a940248093cea4fe5ac202810",
+  "panel-b/panel.json": "59554453ec16d6449718c46059dafdaa101b2a1c25e055eac22a7290b450277c",
+  "panel-b/run/predictions.json": "b97194041e8f8bfdeed54e04b2f8239e2b88cf3ae452a5b11a6dffeb34548888"
+}

@@ -1,0 +1,614 @@
+"""Qualify and grade every remaining supported MBPP+ input against frozen exports."""
+
+import argparse
+import ast
+from collections import Counter
+import csv
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+WORK = ROOT / "work/scale-coding"
+OUT = WORK / "stress"
+sys.path.insert(0, str(ROOT / "study24/confirmation/grading"))
+import isolate
+
+SPEC_SHA = "d5496e6314fc5d9f932cf86b15f99587192affe1b6afb5f652e76e9047af2084"
+MAX_ITEM = 32768
+MAX_BATCH = 49152
+LIMIT = 8
+
+
+def payload(x):
+    return json.dumps(
+        x, ensure_ascii=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+
+
+def checksum(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read(p):
+    return json.loads(p.read_bytes())
+
+
+def filehash(p):
+    return checksum(p.read_bytes())
+
+
+def dump_json(value):
+    return (
+        json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False)
+        + "\n"
+    ).encode()
+
+
+def write(path, data, immutable=True):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and immutable:
+        if data != path.read_bytes():
+            raise ValueError(f"Frozen data changed: {path.name}")
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        handle.write(data)
+        temp = Path(handle.name)
+    temp.replace(path)
+
+
+def inputs(test):
+    call = ast.parse(test).body[0].test.left
+    return [ast.literal_eval(a) for a in call.args]
+
+
+def size_and_key(args):
+    plain = payload(isolate.pack(args))
+    return len(plain), checksum(plain)
+
+
+def standalone_ok(value):
+    # The primary panel admits ordinary equality and uses no floating-point oracle.
+    if type(value) in (str, int, bool, type(None)):
+        return True
+    if type(value) in (list, tuple):
+        return all(standalone_ok(v) for v in value)
+    return type(value) is dict and all(
+        standalone_ok(k) and standalone_ok(v) for k, v in value.items()
+    )
+
+
+def chunks(args):
+    block = []
+    nbytes = 0
+    for a in args:
+        n, _ = size_and_key(a)
+        if block and (len(block) == LIMIT or nbytes + n > MAX_BATCH):
+            yield block
+            block = []
+            nbytes = 0
+        block.append(a)
+        nbytes += n
+    if block:
+        yield block
+
+
+def execute(source, entry, args):
+    try:
+        results = isolate.invoke(source, entry, [(a, {}) for a in args])
+        return [("ok" if ok else "exception", v) for ok, v in results]
+    except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as err:
+        if len(args) > 1:
+            middle = len(args) // 2
+            return execute(source, entry, args[:middle]) + execute(
+                source, entry, args[middle:]
+            )
+        return [
+            (
+                "resource_or_guest_failure"
+                if "limit" in str(err) or "trap" in str(err)
+                else "guest_failure",
+                None,
+            )
+        ]
+
+
+def evaluate(source, entry, args):
+    # A missing or invalid definition cannot be fixed by retrying smaller input groups.
+    try:
+        ast.parse(isolate.extract(source))
+    except (SyntaxError, ValueError, TypeError):
+        return [("syntax_failure", None)] * len(args)
+    return [
+        result for block in chunks(args) for result in execute(source, entry, block)
+    ]
+
+
+def fixture_grade(source, entry, fixtures):
+    got = evaluate(source, entry, [r["args"] for r in fixtures])
+    flags = []
+    outcomes = Counter()
+    for (status, v), case in zip(got, fixtures):
+        expected = isolate.unpack(case["expected"])
+        correct = status == "ok" and v == expected
+        flags.append(correct)
+        outcomes[
+            "pass" if correct else ("wrong_output" if status == "ok" else status)
+        ] += 1
+    return flags, dict(outcomes)
+
+
+def table(rows):
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    return buffer.getvalue().encode()
+
+
+def load_primary():
+    protocol = OUT / "protocol.json"
+    assert filehash(protocol) == SPEC_SHA
+    spec = read(protocol)
+    mp = WORK / "panel-manifest.json"
+    assert filehash(mp) == spec["primary_panel_manifest_sha256"]
+    manifest = read(mp)
+    for name in ("panel.json", "local-tests.json", "qualification.json"):
+        assert filehash(WORK / name) == manifest["sha256"][name]
+    return (
+        manifest,
+        read(WORK / "panel.json")["programs"],
+        read(WORK / "local-tests.json")["programs"],
+    )
+
+
+def qualify():
+    manifest, pan, keys = load_primary()
+    src = WORK / "sources"
+    assert (
+        filehash(src / "sanitized-test.json")
+        == manifest["source_pins"]["sanitized-test.json"]
+    )
+    assert (
+        filehash(src / "MbppPlus-v0.2.0.jsonl.gz")
+        == manifest["source_pins"]["MbppPlus-v0.2.0.jsonl.gz"]
+    )
+    originals = {r["task_id"]: r for r in read(src / "sanitized-test.json")}
+    releases = {
+        r["task_id"].replace("Mbpp/", "mbpp-"): r
+        for r in map(json.loads, gzip.open(src / "MbppPlus-v0.2.0.jsonl.gz"))
+    }
+    task_summary = []
+    verdicts = {}
+    fixtures = {}
+    primary_q = read(WORK / "qualification.json")["programs"]
+    for p in pan:
+        task = p["id"]
+        entry = p["entry_point"]
+        source = releases[task]
+        canon = source["canonical_solution"]
+        origin = originals[int(task[5:])]["code"]
+        base = keys[task]
+        tests = base["tests"]
+        assert (
+            filehash(src / "sanitized-test.json")
+            == manifest["source_pins"]["sanitized-test.json"]
+        )
+        assert (
+            checksum(canon.encode()) == primary_q[task]["evalplus_reference_sha256"]
+            and checksum(origin.encode())
+            == primary_q[task]["original_reference_sha256"]
+        )
+        paper_args = [inputs(t) for t in tests]
+        example = inputs(p["prompt"].split("\nExample: ")[-1])
+        nbase = base["base_count"]
+        already_base = {
+            size_and_key(a)[1]
+            for a in paper_args[:nbase] + source["base_input"] + [example]
+        }
+        already_primary = {size_and_key(a)[1] for a in paper_args[nbase:]}
+        assert len(already_primary) == 24 and already_base.isdisjoint(already_primary)
+        counts = Counter()
+        seen = set()
+        cases = []
+        eligible = []
+        trace = []
+        for ix, arg in enumerate(source["plus_input"]):
+            n, k = size_and_key(arg)
+            record = {"release_index": ix, "input_sha256": k}
+            trace.append(record)
+            if k in seen:
+                tag = "duplicate_release_input"
+            elif k in already_base:
+                tag = "published_base_or_example"
+            elif k in already_primary:
+                tag = "primary_augmented"
+            elif n > MAX_ITEM:
+                tag = "oversized_input"
+            else:
+                eligible.append((record, arg))
+                tag = "to_run"
+            seen.add(k)
+            record["disposition"] = tag
+        args = [a for _, a in eligible]
+        left = evaluate(origin, entry, args)
+        right = evaluate(canon, entry, args)
+        for (rec, arg), (a, actual), (b, corrected) in zip(eligible, left, right):
+            if a != "ok" or b != "ok":
+                tag = "reference_failure"
+                rec["reference_statuses"] = [a, b]
+            elif not standalone_ok(actual) or not standalone_ok(corrected):
+                tag = "unsupported_reference_output"
+            elif not isolate.strict_equal(actual, corrected):
+                tag = "reference_disagreement"
+            elif len(payload(isolate.pack(corrected))) > MAX_ITEM:
+                tag = "oversized_reference_output"
+            else:
+                tag = "eligible"
+                cases.append(
+                    {
+                        "release_index": rec["release_index"],
+                        "args": arg,
+                        "expected": isolate.pack(corrected),
+                    }
+                )
+            rec["disposition"] = tag
+        for ref in (origin, canon):
+            test, _ = fixture_grade(ref, entry, cases)
+            assert len(test) == len(cases) and all(test), (
+                f"Fixture replay failed for {task}"
+            )
+        counts.update(r["disposition"] for r in trace)
+        assert len(trace) == sum(counts.values()) == len(source["plus_input"])
+        assert counts["primary_augmented"] == 24 and len(cases) == counts["eligible"]
+        tags = [
+            "eligible",
+            "primary_augmented",
+            "published_base_or_example",
+            "duplicate_release_input",
+            "oversized_input",
+            "reference_failure",
+            "unsupported_reference_output",
+            "reference_disagreement",
+            "oversized_reference_output",
+        ]
+        task_summary.append(
+            dict(
+                task_id=task, release_inputs=len(trace), **{t: counts[t] for t in tags}
+            )
+        )
+        fixtures[task] = cases
+        verdicts[task] = trace
+        print(task, len(cases), "extra", flush=True)
+    raw_files = {
+        "fixtures.json": dump_json(fixtures),
+        "dispositions.json": dump_json(verdicts),
+        "qualification.csv": table(task_summary),
+    }
+    for n, raw in raw_files.items():
+        write(OUT / n, raw)
+    totals = {
+        k: sum(r[k] for r in task_summary) for k in task_summary[0] if k != "task_id"
+    }
+    release = dict(
+        schema="dgme-extra-fixtures-v1",
+        registered_protocol_sha256=SPEC_SHA,
+        primary_manifest_sha256=filehash(WORK / "panel-manifest.json"),
+        source=manifest["source_pins"],
+        grader_sha256=filehash(Path(isolate.__file__)),
+        tasks=len(task_summary),
+        tasks_with_extra=sum(r["eligible"] > 0 for r in task_summary),
+        all_accepted_replayed_both_references=True,
+        totals=totals,
+        sha256={n: checksum(data) for n, data in raw_files.items()},
+    )
+    write(OUT / "fixture-manifest.json", dump_json(release))
+    print("Final qualified", totals, flush=True)
+
+
+def latest_grade(group):
+    final = group / "result.json"
+    if final.is_file():
+        return final
+    partial = sorted(group.glob("partial-[0-9][0-9][0-9].json"))
+    return partial[-1] if partial else None
+
+
+def cached_grade(source, entry, task, fixtures, fixture_hash):
+    identity = dict(
+        protocol=SPEC_SHA,
+        grader=filehash(Path(isolate.__file__)),
+        implementation=filehash(Path(__file__)),
+        fixture_sha256=fixture_hash,
+        entry_point=entry,
+        task_id=task,
+        source_sha256=checksum(source.encode()),
+    )
+    key = checksum(dump_json(identity))
+    path = OUT / "cache" / (key + ".json")
+    if not path.exists():
+        flags, reasons = fixture_grade(source, entry, fixtures)
+        content = dict(identity=identity, checks=flags, counts=reasons)
+        write(path, dump_json(dict(content, sha256=checksum(dump_json(content)))))
+    item = read(path)
+    digest = item.pop("sha256")
+    assert (
+        item["identity"] == identity
+        and checksum(dump_json(item)) == digest
+        and len(item["checks"]) == len(fixtures)
+        and all(type(v) is bool for v in item["checks"])
+        and sum(item["counts"].values()) == len(fixtures)
+    )
+    return item
+
+
+def score():
+    sys.path.insert(0, str(ROOT))
+    from study24.scale_coding import score as primary
+
+    _, panel, _ = load_primary()
+    by_id = {p["id"]: p for p in panel}
+    ids = list(by_id)
+    fixture_manifest = read(OUT / "fixture-manifest.json")
+    assert fixture_manifest[
+        "registered_protocol_sha256"
+    ] == SPEC_SHA and fixture_manifest["grader_sha256"] == filehash(
+        Path(isolate.__file__)
+    )
+    for name, pin in fixture_manifest["sha256"].items():
+        assert filehash(OUT / name) == pin
+    cases = read(OUT / "fixtures.json")
+    assert set(cases) == set(ids)
+    snapshot = WORK / "evidence/snapshot/science"
+    inventory = WORK / "evidence/latest-verified.json"
+    mirror = primary.Mirror(snapshot, inventory)
+    report = latest_grade(WORK / "scores")
+    if not report:
+        return None
+    pri = read(report)
+    run = mirror.hash("binding.json")
+    assert (
+        run == pri["run_sha256"]
+        and pri["manifest_sha256"] == fixture_manifest["primary_manifest_sha256"]
+    )
+    expected_arm_count = 0
+    observations = {}
+    phases = {}
+    hash_report = {}
+    nprimary = 0
+    for phase, active, directory in [
+        ("primary", primary.ARMS, WORK / "scores"),
+        ("secondary", ("random",), WORK / "scores/secondary"),
+        ("tertiary", ("dgme64",), WORK / "scores/tertiary"),
+    ]:
+        path = latest_grade(directory)
+        if path is None:
+            continue
+        result = read(path)
+        assert result["run_sha256"] == run
+        hash_report[phase] = filehash(path)
+        n = result["completed_tasks"]
+        phases[phase] = dict(
+            tasks=n, status=result["status"], report_sha256=filehash(path)
+        )
+        expected_arm_count += n * len(active)
+        if phase == "primary":
+            nprimary = n
+        for label, expected in result["sealed_blocks"].items():
+            b = int(label)
+            ordered = ids[4 * b : 4 * b + 4]
+            rel = (
+                Path("blocks") / label
+                if phase == "primary"
+                else Path(phase) / "blocks" / label
+            )
+            assert mirror.hash(rel / "complete.json") == expected
+            seals = mirror.read(rel / "complete.json")
+            assert seals["ids"] == ordered and seals["block"] == b
+            for arm in active:
+                fitted = (
+                    pri["fit_sha256"][arm]
+                    if phase == "primary"
+                    else result["comparator_fit"]["adapter_sha256"]
+                )
+                predictions = primary.verify_arm(
+                    mirror, rel, arm, ordered, b, run, fitted
+                )
+                assert mirror.hash(rel / arm / "complete.json") == seals["arms"][arm]
+                for task, r in predictions.items():
+                    local = cases[task]
+                    h = checksum(dump_json(local))
+                    entry = by_id[task]["entry_point"]
+                    res = cached_grade(r["completion"], entry, task, local, h)
+                    flags = res["checks"]
+                    ncase = len(flags)
+                    passed = all(flags) if ncase else None
+                    original = result["per_task_pass"]["base"][task][arm]
+                    full = result["per_task_pass"]["all"][task][arm]
+                    combined = (full and passed) if ncase else None
+                    item = dict(
+                        task_id=task,
+                        block=b,
+                        phase=phase,
+                        arm=arm,
+                        source_sha256=res["identity"]["source_sha256"],
+                        original_pass=original,
+                        primary_all_pass=full,
+                        eligible_extra=ncase,
+                        passed_extra=sum(flags),
+                        extra_all_pass=passed,
+                        all_suites_pass=combined,
+                        failed_release_indices=[
+                            case["release_index"]
+                            for case, flag in zip(local, flags)
+                            if not flag
+                        ],
+                        outcome_counts=res["counts"],
+                    )
+                    observations[(task, arm)] = item
+    assert len(observations) == expected_arm_count
+    ordered = [
+        observations[(task, arm)]
+        for task in ids
+        for arm in (*primary.ARMS, "random", "dgme64")
+        if (task, arm) in observations
+    ]
+    summaries = {}
+    for arm in (*primary.ARMS, "random", "dgme64"):
+        data = [r for r in ordered if r["arm"] == arm and r["eligible_extra"]]
+        if not data:
+            continue
+        summaries[arm] = dict(
+            scored_tasks=len(data),
+            original_pass=sum(r["original_pass"] for r in data),
+            primary_all_pass=sum(r["primary_all_pass"] for r in data),
+            extra_all_pass=sum(r["extra_all_pass"] for r in data),
+            combined_all_pass=sum(r["all_suites_pass"] for r in data),
+            lost_after_extra=sum(
+                r["primary_all_pass"] and not r["extra_all_pass"] for r in data
+            ),
+            eligible_extra_calls=sum(r["eligible_extra"] for r in data),
+            passed_extra_calls=sum(r["passed_extra"] for r in data),
+            execution_outcomes=dict(
+                sum((Counter(r["outcome_counts"]) for r in data), Counter())
+            ),
+        )
+    pairs = {}
+    for arm in ("parent", "lora8", "lora16", "random", "dgme64"):
+        matched = [
+            (observations[(t, "dgme")], observations[(t, arm)])
+            for t in ids
+            if (t, arm) in observations
+            and (t, "dgme") in observations
+            and len(cases[t])
+        ]
+        if not matched:
+            continue
+        pairs[arm] = {}
+        for endpoint in ("extra_all_pass", "all_suites_pass"):
+            pairs[arm][endpoint] = dict(
+                n=len(matched),
+                both_pass=sum(a[endpoint] and b[endpoint] for a, b in matched),
+                dgme_only=sum(a[endpoint] and not b[endpoint] for a, b in matched),
+                comparator_only=sum(
+                    b[endpoint] and not a[endpoint] for a, b in matched
+                ),
+                both_fail=sum(not a[endpoint] and not b[endpoint] for a, b in matched),
+            )
+    result = dict(
+        schema="dgme-extra-cases-outcomes-v1",
+        registered_protocol_sha256=SPEC_SHA,
+        fixture_manifest_sha256=filehash(OUT / "fixture-manifest.json"),
+        grader_sha256=filehash(Path(isolate.__file__)),
+        source_sha256=filehash(Path(__file__)),
+        run_sha256=run,
+        total_registered_functions=len(ids),
+        completed_primary_tasks=nprimary,
+        phases=phases,
+        summaries=summaries,
+        paired_dgme128_vs=pairs,
+        per_task=ordered,
+    )
+    version = "-".join(
+        f"{phases.get(k, {}).get('tasks', 0):02}{phases.get(k, {}).get('status', 'absent')[0]}"
+        for k in ("primary", "secondary", "tertiary")
+    )
+    base = OUT / "results" / version
+    write(base / "scores.json", dump_json(result))
+    flat = [
+        {
+            k: v
+            for k, v in row.items()
+            if k not in ("outcome_counts", "failed_release_indices")
+        }
+        for row in ordered
+    ]
+    write(base / "per-task.csv", table(flat))
+    ncases = fixture_manifest["totals"]["eligible"]
+    notes = [
+        "# Coding stress test",
+        "",
+        f"The registered 64-task panel supplied {ncases:,} additional distinct, dual-reference-qualified inputs beyond the original study. The current verified primary cohort covers {nprimary} of 64 functions. Each task contributes one all-or-nothing pass to each applicable method.",
+        "",
+        "| Method | Paired tasks | Primary pass | All extra cases pass | Both suites pass | Primary passes lost |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    labels = {
+        "parent": "Unedited 35B",
+        "dgme": "DGME, 128 examples",
+        "lora8": "LoRA rank 8",
+        "lora16": "LoRA rank 16",
+        "random": "DGME, matched random positions",
+        "dgme64": "DGME, 64 examples",
+    }
+    for arm, metrics in summaries.items():
+        notes.append(
+            f"| {labels[arm]} | {metrics['scored_tasks']} | {metrics['primary_all_pass']} | {metrics['extra_all_pass']} | {metrics['combined_all_pass']} | {metrics['lost_after_extra']} |"
+        )
+    notes.extend(
+        [
+            "",
+            "The optional selector and training-size comparisons use the first 32 functions. Their paired DGME results are given in scores.json on those exact source IDs. All counts describe these fits and the completed cohort. Stored per-case failures identify the release inputs that changed each task outcome. Fixtures come from public MBPP+, and pretraining exposure is unknown.",
+            "",
+        ]
+    )
+    digest = "\n".join(notes).encode()
+    write(base / "research-digest.md", digest)
+    write(OUT / "research-digest.md", digest, immutable=False)
+    write(
+        OUT / "latest-result.json",
+        dump_json(
+            dict(
+                result_directory=str(base.relative_to(OUT)),
+                result_sha256=filehash(base / "scores.json"),
+                per_task_sha256=filehash(base / "per-task.csv"),
+                phases=phases,
+                summaries=summaries,
+                paired=pairs,
+            )
+        ),
+        immutable=False,
+    )
+    print(version, summaries, flush=True)
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["qualify", "score"])
+    parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="Score newly verified local cohorts through the experimental window.",
+    )
+    args = parser.parse_args()
+    if args.action == "qualify":
+        qualify()
+    elif not args.watch:
+        score()
+    else:
+        last = None
+        deadline = read(WORK / "evidence/snapshot/window.json")["end"] + 150
+        while time.time() <= deadline:
+            markers = tuple(
+                latest_grade(WORK / "scores" / phase)
+                for phase in ("", "secondary", "tertiary")
+            )
+            if (
+                markers[0]
+                and markers != last
+                and (OUT / "fixture-manifest.json").exists()
+            ):
+                result = score()
+                last = markers
+                if (
+                    result
+                    and result["phases"].get("tertiary", {}).get("status") == "complete"
+                ):
+                    break
+            time.sleep(10)

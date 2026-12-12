@@ -1,0 +1,361 @@
+{
+  "bootstrap_seed": 2026121061,
+  "draws": [
+    "202612101",
+    "202612102",
+    "202612103"
+  ],
+  "evidence_sha256": {
+    "cold_regrade": "cdd10ad4d11eae4a522f650981cb6bcff94b8fb1a7c9b7434a2d272d94e90e4c",
+    "inference_protocol": "bdfb0ec394beaa20d9e24f06498d1f6713b81cb02302d366bc2d58a45ec512f1",
+    "native_inventory": "56076ae1818ffda80c73890634535d64009951f1d116c123407c36daffb14b03",
+    "original_ledger": "1e9d534d133f19cc39696268358346eafdbe44da22ae8d414ecc46c46dbfca90",
+    "registered_summary": "f37e6269d6fadea772479903a01bd87b5fa5efa20dd722e2a61d74e0864641fe",
+    "verified_export": "81a2fdc32268cea02120f2b673bde2318e681182da4712adbee581b5a57c568a"
+  },
+  "expected": {
+    "2048": {
+      "arms": {
+        "dgme16": {
+          "denominator": 144,
+          "passed": 83,
+          "per_draw": {
+            "202612101": 29,
+            "202612102": 27,
+            "202612103": 27
+          }
+        },
+        "rival_dgme16": {
+          "denominator": 144,
+          "passed": 78,
+          "per_draw": {
+            "202612101": 28,
+            "202612102": 25,
+            "202612103": 25
+          }
+        },
+        "site_lora16": {
+          "denominator": 144,
+          "passed": 72,
+          "per_draw": {
+            "202612101": 25,
+            "202612102": 25,
+            "202612103": 22
+          }
+        }
+      },
+      "contrasts": {
+        "dgme16-minus-site_lora16": {
+          "confidence_percent": 95.0,
+          "delta_pp": 7.638888888888889,
+          "first_only": 15,
+          "interval_pp": [
+            2.083333333333333,
+            13.194444444444445
+          ],
+          "second_only": 4
+        },
+        "rival_dgme16-minus-dgme16": {
+          "confidence_percent": 97.5,
+          "delta_pp": -3.4722222222222223,
+          "first_only": 9,
+          "interval_pp": [
+            -9.722222222222221,
+            2.083333333333333
+          ],
+          "second_only": 14
+        },
+        "rival_dgme16-minus-site_lora16": {
+          "confidence_percent": 97.5,
+          "delta_pp": 4.166666666666666,
+          "first_only": 10,
+          "interval_pp": [
+            -0.6944444444444445,
+            9.027777777777777
+          ],
+          "second_only": 4
+        }
+      }
+    },
+    "512": {
+      "arms": {
+        "dgme16": {
+          "denominator": 144,
+          "passed": 59,
+          "per_draw": {
+            "202612101": 18,
+            "202612102": 21,
+            "202612103": 20
+          }
+        },
+        "rival_dgme16": {
+          "denominator": 144,
+          "passed": 60,
+          "per_draw": {
+            "202612101": 19,
+            "202612102": 21,
+            "202612103": 20
+          }
+        },
+        "site_lora16": {
+          "denominator": 144,
+          "passed": 56,
+          "per_draw": {
+            "202612101": 19,
+            "202612102": 19,
+            "202612103": 18
+          }
+        }
+      },
+      "contrasts": {
+        "dgme16-minus-site_lora16": {
+          "confidence_percent": 95.0,
+          "delta_pp": 2.083333333333333,
+          "first_only": 4,
+          "interval_pp": [
+            -0.6944444444444444,
+            4.861111111111111
+          ],
+          "second_only": 1
+        },
+        "rival_dgme16-minus-dgme16": {
+          "confidence_percent": 95.0,
+          "delta_pp": 0.6944444444444444,
+          "first_only": 2,
+          "interval_pp": [
+            -1.3888888888888888,
+            2.777777777777778
+          ],
+          "second_only": 1
+        },
+        "rival_dgme16-minus-site_lora16": {
+          "confidence_percent": 95.0,
+          "delta_pp": 2.7777777777777777,
+          "first_only": 5,
+          "interval_pp": [
+            0.0,
+            6.25
+          ],
+          "second_only": 1
+        }
+      }
+    }
+  },
+  "ledger_sha256": "8174662b265ecea305b50a6ef4e170d5850fc1f58c93990d425765420b26aff1",
+  "native_fit_sha256": {
+    "202612101": {
+      "dgme16": "769332137aa2bdfb743c3eb5f97d473b361fb0df5aba17814a88410306844216",
+      "rival_dgme16": "1ab5403ec47e1b051b31f489c4b714c600596b97b8ebe702111d100175557ca5",
+      "site_lora16": "318d203ef80ef641f0503b79b8d9ab7e444a4a91c243ba0a00635e1ff3fd74e1"
+    },
+    "202612102": {
+      "dgme16": "bc38bc595cf7eb852a123dd14a6e6bee453488ddb18cc100f3268d971886f7e2",
+      "rival_dgme16": "4582fc8f1e66bfae8db5de834d3feea54766713e25a8cf8bf6925ec2ee4e3412",
+      "site_lora16": "326e7202aa6f8baabc5bb56d182c0ab96f5e2904aab8d96599893e4901d56c63"
+    },
+    "202612103": {
+      "dgme16": "89b4f214d279d6a5a7f9fac6c703fd4dc27c662e4b86e6313687bc743610c745",
+      "rival_dgme16": "cc914fe7f3b257b4fd7ad2c0e5f5c41996beada0ee6eb0f79151e615603733af",
+      "site_lora16": "76e92c72668677f4672be8d836fff74fc6da7e97974afd4edd2d25da32985ddf"
+    }
+  },
+  "stratum_order": [
+    "Easy",
+    "Medium",
+    "Hard"
+  ],
+  "tasks": [
+    {
+      "id": "lc-minimum-element-after-replacement-with-digit-sum",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-maximize-score-after-pair-deletions",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-count-non-decreasing-subarrays-after-k-operations",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-phone-number-prefix",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-find-minimum-cost-to-remove-array-elements",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-maximize-subarray-sum-after-removing-all-occurrences-of-one-element",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-count-subarrays-of-length-three-with-a-condition",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-adjacent-increasing-subarrays-detection-ii",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-manhattan-distances-of-all-arrangements-of-pieces",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-find-the-largest-almost-missing-integer",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-sum-of-consecutive-subarrays",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-length-of-longest-v-shaped-diagonal-segment",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-check-balanced-string",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-count-beautiful-splits-in-an-array",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-count-k-reducible-numbers-less-than-n",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-count-partitions-with-even-sum-difference",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-reschedule-meetings-for-maximum-free-time-i",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-find-the-original-typed-string-ii",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-check-if-digits-are-equal-in-string-after-operations-i",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-maximize-score-of-numbers-in-ranges",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-find-the-count-of-monotonic-pairs-ii",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-sum-of-good-numbers",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-eat-pizzas",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-find-the-occurrence-of-first-almost-equal-substring",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-find-special-substring-of-length-k",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-zero-array-transformation-iv",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-find-sorted-submatrices-with-maximum-element-at-most-k",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-maximum-subarray-with-equal-products",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-minimize-connected-groups-by-inserting-interval",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-count-the-number-of-winning-sequences",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-maximum-containers-on-a-ship",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-find-the-number-of-copy-arrays",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-minimum-runes-to-add-to-cast-spell",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-maximum-students-on-a-single-bench",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-select-k-disjoint-special-substrings",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-maximize-the-distance-between-points-on-a-square",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-minimum-total-operations",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-count-special-subsequences",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-sum-of-consecutive-subsequences",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-unique-3-digit-even-numbers",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-construct-string-with-minimum-cost-easy",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-minimum-number-of-valid-strings-to-form-target-ii",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-minimum-operations-to-make-columns-strictly-increasing",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-maximum-amount-of-money-robot-can-earn",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-minimum-increments-for-target-multiples-in-an-array",
+      "stratum": "Hard"
+    },
+    {
+      "id": "lc-smallest-number-with-all-set-bits",
+      "stratum": "Easy"
+    },
+    {
+      "id": "lc-maximum-possible-number-by-binary-concatenation",
+      "stratum": "Medium"
+    },
+    {
+      "id": "lc-find-the-minimum-amount-of-time-to-brew-potions",
+      "stratum": "Medium"
+    }
+  ]
+}

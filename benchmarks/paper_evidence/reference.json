@@ -1,0 +1,3835 @@
+{
+  "layout": {
+    "binary": [
+      {
+        "emphasis": {
+          "3,1": "\\textbf{2,314}",
+          "4,2": "\\textbf{2,137}",
+          "5,3": "\\textbf{2,176}"
+        },
+        "header": "Correct choices, of 2,560 & Dense 27B & Shared-expert 35B & Routed-expert 30B\\\\",
+        "rows": [
+          "Unedited",
+          "Fixed hinge",
+          "Same-site LoRA",
+          "Ordinary DGME",
+          "Rival-update DGME",
+          "Gain over same-site LoRA, pp",
+          "Ordinary DGME",
+          "Rival-update DGME"
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "emphasis": {
+          "3,2": "\\textbf{61.46}",
+          "5,1": "\\textbf{64.24}"
+        },
+        "header": "Model and margin loss & Original order, \\% & Rotated order, \\%\\\\",
+        "rows": [
+          "Unedited",
+          "DGME 1, strongest rival",
+          "DGME 1, all rivals",
+          "DGME 3, strongest rival",
+          "DGME 3, all rivals"
+        ]
+      }
+    ],
+    "code-budget": [
+      {
+        "emphasis": {
+          "1,3": "\\textbf{232}",
+          "2,2": "\\textbf{305}",
+          "3,2": "\\textbf{334}",
+          "4,2": "\\textbf{343}"
+        },
+        "header": "Token limit & Unedited, of 128 & DGME, of 384 & Attention LoRA, of 384 & DGME gain, pp\\\\",
+        "rows": [
+          "256",
+          "512",
+          "1,024",
+          "2,048"
+        ]
+      }
+    ],
+    "code-ranks": [
+      {
+        "emphasis": {
+          "1,5": "\\textbf{52/64}",
+          "2,5": "\\textbf{89/96}",
+          "3,3": "\\textbf{47/48}",
+          "4,4": "\\textbf{46/96}",
+          "5,5": "\\textbf{50/96}"
+        },
+        "header": "Test panel & Token limit & Unedited & DGME 8 & LoRA 8 & DGME 16 & LoRA 16\\\\",
+        "rows": [
+          "64 public MBPP functions",
+          "32 private functions",
+          "24 sequence functions",
+          "96 short integer functions",
+          "96 fresh integer functions"
+        ]
+      }
+    ],
+    "code-site": [
+      {
+        "emphasis": {
+          "1,3": "\\textbf{83}",
+          "2,5": "\\textbf{18}",
+          "3,5": "\\textbf{64}",
+          "4,4": "\\textbf{42}"
+        },
+        "header": "Test panel & Token limit & Evaluations & DGME & Rival-update DGME & Same-site LoRA\\\\",
+        "rows": [
+          "48 LeetCode problems",
+          "24 LeetCode contest tasks",
+          "24 private functions",
+          "16 private functions"
+        ]
+      }
+    ],
+    "external": [
+      {
+        "emphasis": {
+          "2,1": "\\textbf{56/72}",
+          "8,2": "\\textbf{64/72}"
+        },
+        "header": "Method & 512 tokens & 2,048 & Length\\\\",
+        "rows": [
+          "Unedited",
+          "DGME, donor",
+          "Rival-update DGME",
+          "DGME, protected",
+          "DGME, random",
+          "DGME, refit reader",
+          "Attention LoRA",
+          "Same-site LoRA"
+        ]
+      },
+      {
+        "emphasis": {
+          "4,1": "\\textbf{10/24}",
+          "4,2": "\\textbf{8/24}"
+        },
+        "header": "Method & Draw A & Draw B\\\\",
+        "rows": [
+          "DGME",
+          "Rival-update DGME",
+          "Attention LoRA",
+          "Same-site LoRA"
+        ]
+      }
+    ],
+    "fourbit-comparison": [
+      {
+        "emphasis": {
+          "2,2": "\\textbf{23/24}",
+          "2,3": "\\textbf{3/3}",
+          "2,4": "\\textbf{48.7}",
+          "4,1": "\\textbf{16/24}",
+          "4,3": "\\textbf{3/3}",
+          "5,3": "\\textbf{3/3}"
+        },
+        "header": "Model or rank-16 edit & 512 tokens & 2,048 tokens & Recovery draws & Fit time, s\\\\",
+        "rows": [
+          "NF4 parent",
+          "QDGME",
+          "QDGME, rival update",
+          "Same-site QLoRA",
+          "LoftQ + same-site QLoRA"
+        ]
+      }
+    ],
+    "fresh-binary": [
+      {
+        "emphasis": {
+          "2,2": "\\textbf{552}",
+          "2,3": "\\textbf{3.63}",
+          "4,1": "\\textbf{552}",
+          "4,2": "\\textbf{552}",
+          "4,4": "\\textbf{15.3}",
+          "6,1": "\\textbf{552}",
+          "6,4": "\\textbf{15.3}"
+        },
+        "header": "Arete-27B method & Forward, of 640 & Reverse, of 640 & Board energy, kJ & Wall time, s\\\\",
+        "rows": [
+          "Unedited",
+          "DGME, squared hinge",
+          "Rival-update DGME",
+          "Ridge, 32 examples",
+          "Ridge, 48 examples",
+          "Margin shortfall, 32 examples",
+          "Same-site LoRA, fixed rate",
+          "Same-site LoRA, tuned"
+        ]
+      }
+    ],
+    "fresh-sequence": [
+      {
+        "emphasis": {
+          "2,1": "\\textbf{11}",
+          "2,2": "\\textbf{21}",
+          "2,3": "\\textbf{0}"
+        },
+        "header": "Method & 256 tokens & 2,048 tokens & Capped at 2,048\\\\",
+        "rows": [
+          "Unedited",
+          "DGME 16",
+          "Attention LoRA 16",
+          "Attention LoRA 8"
+        ]
+      }
+    ],
+    "loreft": [
+      {
+        "emphasis": {
+          "1,1": "\\textbf{59}",
+          "2,1": "\\textbf{83}"
+        },
+        "header": "& \\multicolumn{2}{c}{Passed, of 144} & \\multicolumn{2}{c}{Only this method passed} & DGME gain, pp\\\\ \\cmidrule(lr){2-3}\\cmidrule(lr){4-5} Token limit & DGME & LoReFT & DGME & LoReFT & with 95\\% interval\\\\",
+        "rows": [
+          "512",
+          "2,048"
+        ]
+      }
+    ],
+    "lp-output": [
+      {
+        "emphasis": {
+          "2,3": "\\textbf{26}",
+          "2,4": "\\textbf{0}",
+          "4,2": "\\textbf{14}",
+          "4,3": "\\textbf{26}",
+          "4,4": "\\textbf{0}",
+          "5,3": "\\textbf{28}",
+          "5,4": "\\textbf{0}",
+          "7,2": "\\textbf{14}",
+          "7,4": "\\textbf{0}"
+        },
+        "header": "& & 256 tokens & \\multicolumn{2}{c}{1,024 tokens}\\\\ \\cmidrule(lr){3-3}\\cmidrule(l){4-5} Method & Training draw & Passes & Passes & Answers with repetition\\\\",
+        "rows": [
+          "Unedited",
+          "Ordinary DGME",
+          "LP-DGME",
+          "LP-DGME, matched norm",
+          "Ordinary DGME",
+          "LP-DGME",
+          "LP-DGME, matched norm"
+        ]
+      }
+    ],
+    "moe": [
+      {
+        "emphasis": {
+          "3,1": "\\textbf{2,314}",
+          "4,2": "\\textbf{2,137}",
+          "5,3": "\\textbf{2,176}"
+        },
+        "header": "Correct choices, of 2,560 & Dense 27B & Shared-expert 35B & Routed-expert 30B\\\\",
+        "rows": [
+          "Unedited",
+          "Fixed squared hinge",
+          "Same-site LoRA",
+          "DGME",
+          "Rival-update DGME",
+          "DGME gain over LoRA, pp",
+          "Paired 95\\% interval"
+        ]
+      }
+    ],
+    "native-cost": [
+      {
+        "emphasis": {
+          "2,1": "\\textbf{9.2}",
+          "4,3": "\\textbf{17.8}",
+          "6,2": "\\textbf{7.4}"
+        },
+        "header": "Method & Seconds per fit & Seconds per answer & Tokens per second\\\\",
+        "rows": [
+          "Unedited",
+          "DGME, donor selection",
+          "Rival-update DGME",
+          "DGME, protected",
+          "DGME, reader refitted by cross-entropy",
+          "Attention LoRA",
+          "Same-site LoRA"
+        ]
+      }
+    ],
+    "noncoding": [
+      {
+        "emphasis": {
+          "1,3": "\\textbf{20}",
+          "2,3": "\\textbf{35}",
+          "3,4": "\\textbf{144}",
+          "4,3": "\\textbf{177}",
+          "5,4": "\\textbf{22}",
+          "6,3": "\\textbf{49}",
+          "7,4": "\\textbf{44}"
+        },
+        "header": "Endpoint & Total & Unedited & DGME 16 & Attention LoRA 16\\\\",
+        "rows": [
+          "IFEval, all instructions in a prompt",
+          "IFEval, individual instructions",
+          "Syllogisms, direct label",
+          "Syllogisms, label after reasoning",
+          "All three conclusions, direct label",
+          "All three conclusions, after reasoning",
+          "Arithmetic, exact answer"
+        ]
+      }
+    ],
+    "original-public": [
+      {
+        "emphasis": {
+          "4,1": "\\textbf{49}",
+          "4,2": "\\textbf{51}",
+          "4,3": "\\textbf{52}",
+          "4,5": "\\textbf{89/96}",
+          "5,4": "\\textbf{232/384}"
+        },
+        "header": "& \\multicolumn{3}{c}{Public MBPP, 64 functions} & \\multicolumn{2}{c}{Private Python functions}\\\\ \\cmidrule(lr){2-4}\\cmidrule(l){5-6} Method & 256 tokens & 512 & 1,024 & 128 at 256 tokens & 32 at 1,024 tokens\\\\",
+        "rows": [
+          "Unedited",
+          "DGME 8",
+          "Attention LoRA 8",
+          "DGME 16",
+          "Attention LoRA 16"
+        ]
+      }
+    ],
+    "parent-checks": [
+      {
+        "emphasis": {
+          "1,1": "\\textbf{56}",
+          "1,3": "\\textbf{15}",
+          "2,2": "\\textbf{63}",
+          "2,5": "\\textbf{66}",
+          "3,4": "\\textbf{64}",
+          "3,5": "\\textbf{66}",
+          "3,6": "\\textbf{8}"
+        },
+        "header": "& \\multicolumn{3}{c}{512 tokens per call} & \\multicolumn{3}{c}{2,048 tokens per call}\\\\ \\cmidrule(lr){2-4}\\cmidrule(l){5-7} Rank-16 edit & Edit alone & With fallback & Extra calls & Edit alone & With fallback & Extra calls\\\\",
+        "rows": [
+          "Ordinary DGME",
+          "Rival-update DGME",
+          "Same-site LoRA"
+        ]
+      }
+    ],
+    "pruning": [
+      {
+        "emphasis": {
+          "3,1": "\\textbf{122}",
+          "3,2": "\\textbf{30}",
+          "3,3": "\\textbf{2.340}",
+          "4,5": "\\textbf{0.2445}",
+          "5,1": "\\textbf{122}",
+          "5,4": "\\textbf{49}"
+        },
+        "header": "& \\multicolumn{3}{c}{128 labeled questions} & \\multicolumn{2}{c}{64 off-task prompts}\\\\ \\cmidrule(lr){2-4}\\cmidrule(l){5-6} Model & Correct in pair & Correct first token & Label loss & Teacher matches & Teacher KL\\\\",
+        "rows": [
+          "Intact teacher",
+          "Pruned",
+          "Pruned + DGME",
+          "Pruned + distillation",
+          "Pruned + joint fit"
+        ]
+      }
+    ],
+    "quant-coding": [
+      {
+        "emphasis": {
+          "2,2": "\\textbf{23/24}",
+          "4,1": "\\textbf{16/24}"
+        },
+        "header": "Four-bit checkpoint & 512 tokens & 2,048 tokens\\\\",
+        "rows": [
+          "NF4 parent",
+          "QDGME 16",
+          "Rival-update QDGME 16",
+          "Same-site QLoRA 16",
+          "LoftQ + QLoRA 16"
+        ]
+      },
+      {
+        "emphasis": {
+          "2,1": "\\textbf{20/24}",
+          "2,2": "\\textbf{23/24}",
+          "3,2": "\\textbf{23/24}",
+          "4,2": "\\textbf{23/24}"
+        },
+        "header": "BF16 checkpoint & 512 tokens & 2,048 tokens\\\\",
+        "rows": [
+          "Unedited",
+          "DGME 16",
+          "Rival-update DGME 16",
+          "Same-site LoRA 16",
+          "Attention LoRA 16"
+        ]
+      }
+    ],
+    "quant-cost": [
+      {
+        "emphasis": {
+          "1,1": "\\textbf{48.7}",
+          "1,2": "\\textbf{3/3}",
+          "1,3": "$\\mathbf{+8.33}$",
+          "1,4": "\\textbf{0.438}",
+          "3,2": "\\textbf{3/3}",
+          "4,2": "\\textbf{3/3}"
+        },
+        "header": "Method & Fit, s & Recovery draws & Gain over NF4, pp & Gain per GiB\\\\",
+        "rows": [
+          "QDGME",
+          "Rival-update QDGME",
+          "Same-site QLoRA",
+          "LoftQ + QLoRA"
+        ]
+      }
+    ],
+    "rank-one-generalization": [
+      {
+        "emphasis": {},
+        "header": "& & & \\multicolumn{3}{c}{DGME 1}\\\\ \\cmidrule(l){4-6} Test panel & Functions & Unedited & Draw A & Draw B & Draw C\\\\",
+        "rows": [
+          "Public HumanEval+",
+          "Private Python"
+        ]
+      }
+    ],
+    "ranks": [
+      {
+        "emphasis": {
+          "1,5": "\\textbf{84.44}",
+          "2,3": "\\textbf{0.883}",
+          "3,3": "\\textbf{10}",
+          "3,5": "\\textbf{10}",
+          "4,4": "\\textbf{11}",
+          "4,5": "\\textbf{11}",
+          "5,2": "\\textbf{14}",
+          "5,4": "\\textbf{14}",
+          "6,2": "\\textbf{15}",
+          "7,2": "(\\textbf{23},\\textbf{24})",
+          "7,4": "(\\textbf{23},23)"
+        },
+        "header": "& & \\multicolumn{2}{c}{Rank 8} & \\multicolumn{2}{c}{Rank 16}\\\\ \\cmidrule(lr){3-4}\\cmidrule(l){5-6} Test and metric & Unedited & DGME & Attention LoRA & DGME & Attention LoRA\\\\",
+        "rows": [
+          "Reference token accuracy, \\%",
+          "Reference token log loss, nats",
+          "16 functions, 256 tokens",
+          "16 functions, 512 tokens",
+          "16 functions, 1,024 tokens",
+          "16 functions, 2,048 tokens",
+          "24 sequence functions, 2,048 tokens"
+        ]
+      }
+    ],
+    "rival": [
+      {
+        "emphasis": {
+          "1,3": "\\textbf{9.2}",
+          "1,6": "\\textbf{83}",
+          "1,7": "\\textbf{8.7}",
+          "1,8": "\\textbf{50.4}",
+          "2,1": "\\textbf{33}",
+          "2,2": "\\textbf{42}",
+          "2,5": "\\textbf{60}",
+          "3,1": "\\textbf{33}",
+          "3,4": "\\textbf{23.4}"
+        },
+        "header": "& \\multicolumn{4}{c}{Private functions, 48 evaluations} & \\multicolumn{4}{c}{LeetCode, 144 evaluations}\\\\ \\cmidrule(lr){2-5}\\cmidrule(l){6-9} Method & 512 & 2,048 & Fit, s & Answer, s & 512 & 2,048 & Fit, s & Answer, s\\\\",
+        "rows": [
+          "Ordinary DGME",
+          "Rival-update DGME",
+          "Tuned same-site LoRA"
+        ]
+      }
+    ],
+    "rival-paired": [
+      {
+        "emphasis": {},
+        "header": "& \\multicolumn{2}{c}{Private functions} & \\multicolumn{2}{c}{LeetCode}\\\\ \\cmidrule(lr){2-3}\\cmidrule(l){4-5} Comparison & Wins--losses & Gain, pp & Wins--losses & Gain, pp\\\\",
+        "rows": [
+          "Rival update vs.\\ ordinary DGME",
+          "Rival update vs.\\ same-site LoRA",
+          "Ordinary DGME vs.\\ same-site LoRA"
+        ]
+      }
+    ],
+    "rival-splits": [
+      {
+        "emphasis": {
+          "1,1": "\\textbf{29}",
+          "1,2": "\\textbf{27}",
+          "1,3": "\\textbf{27}",
+          "1,4": "\\textbf{45}",
+          "1,5": "\\textbf{25}",
+          "1,6": "\\textbf{13}",
+          "2,4": "\\textbf{45}",
+          "3,4": "\\textbf{45}"
+        },
+        "header": "& \\multicolumn{3}{c}{Training draw, 48 problems each} & \\multicolumn{3}{c}{Difficulty, all draws}\\\\ \\cmidrule(lr){2-4}\\cmidrule(l){5-7} Rank-16 method & First & Second & Third & Easy, of 48 & Medium, of 51 & Hard, of 45\\\\",
+        "rows": [
+          "Ordinary DGME",
+          "Rival-update DGME",
+          "Tuned same-site LoRA"
+        ]
+      }
+    ],
+    "routed-code": [
+      {
+        "emphasis": {
+          "2,3": "\\textbf{5}",
+          "2,4": "\\textbf{6.1}",
+          "2,5": "\\textbf{17.5}",
+          "4,1": "\\textbf{81/144}",
+          "4,2": "\\textbf{56.25}",
+          "4,3": "\\textbf{5}",
+          "4,4": "\\textbf{6.1}"
+        },
+        "header": "Method & Passed & Pass rate, \\% & Hit token limit & Fit, s & Answer, s\\\\",
+        "rows": [
+          "Unedited",
+          "DGME 16",
+          "Attention LoRA 16",
+          "Same-site LoRA 16"
+        ]
+      }
+    ],
+    "selector-repair": [
+      {
+        "emphasis": {
+          "4,1": "\\textbf{79.04}"
+        },
+        "header": "Selection & Accuracy, \\%\\\\",
+        "rows": [
+          "Unedited",
+          "Archived DGME fit",
+          "Class-balanced random",
+          "Balanced question forms",
+          "Forms and donor confidence"
+        ]
+      },
+      {
+        "emphasis": {
+          "4,1": "\\textbf{99}",
+          "5,2": "\\textbf{14}"
+        },
+        "header": "Training rule & Choices & Pairs\\\\",
+        "rows": [
+          "Unedited",
+          "DGME, donor",
+          "DGME, random",
+          "Worse order, donor",
+          "Worse order, random",
+          "Rival-update DGME, donor",
+          "Same-site LoRA, donor"
+        ]
+      }
+    ],
+    "small-functions": [
+      {
+        "emphasis": {
+          "2,3": "\\textbf{58}",
+          "2,4": "\\textbf{58}",
+          "4,1": "\\textbf{46}",
+          "4,2": "\\textbf{46}"
+        },
+        "header": "& \\multicolumn{2}{c}{First 96 functions} & \\multicolumn{2}{c}{Fresh 96 functions}\\\\ \\cmidrule(lr){2-3}\\cmidrule(l){4-5} Method & 96 tokens & 512 tokens & 96 tokens & 512 tokens\\\\",
+        "rows": [
+          "Unedited",
+          "DGME 1",
+          "DGME 8",
+          "Attention LoRA 8",
+          "DGME 16",
+          "Attention LoRA 16"
+        ]
+      }
+    ],
+    "spelling-transport": [
+      {
+        "emphasis": {
+          "1,3": "\\textbf{232/576}",
+          "2,2": "\\textbf{119/288}",
+          "3,3": "\\textbf{174/192}",
+          "4,2": "\\textbf{899/1,152}",
+          "5,3": "\\textbf{24/48}"
+        },
+        "header": "Test & Parent & Ordinary DGME & Transported DGME\\\\",
+        "rows": [
+          "ARC, trained in both cases",
+          "ARC, uppercase edit tested in lowercase",
+          "Boolean, original prompt",
+          "Boolean, two new prompt templates",
+          "Python predicate completions"
+        ]
+      }
+    ]
+  },
+  "manuscript_cells": {
+    "binary": [
+      [
+        [
+          [
+            "2122"
+          ],
+          [
+            "1808"
+          ],
+          [
+            "1859"
+          ]
+        ],
+        [
+          [
+            "2252"
+          ],
+          [
+            "2086"
+          ],
+          [
+            "2174"
+          ]
+        ],
+        [
+          [
+            "2314"
+          ],
+          [
+            "2025"
+          ],
+          [
+            "2080"
+          ]
+        ],
+        [
+          [
+            "2306"
+          ],
+          [
+            "2137"
+          ],
+          [
+            "2161"
+          ]
+        ],
+        [
+          [
+            "2308"
+          ],
+          [
+            "2133"
+          ],
+          [
+            "2176"
+          ]
+        ],
+        [
+          [],
+          [],
+          []
+        ],
+        [
+          [
+            "-0.31",
+            "-1.33",
+            "0.65"
+          ],
+          [
+            "+4.38",
+            "2.85",
+            "5.91"
+          ],
+          [
+            "+3.16",
+            "1.55",
+            "4.76"
+          ]
+        ],
+        [
+          [
+            "-0.23",
+            "-1.24",
+            "0.70"
+          ],
+          [
+            "+4.22",
+            "2.70",
+            "5.74"
+          ],
+          [
+            "+3.75",
+            "2.14",
+            "5.33"
+          ]
+        ]
+      ]
+    ],
+    "choices": [
+      [
+        [
+          [
+            "64.06"
+          ],
+          [
+            "58.85"
+          ]
+        ],
+        [
+          [
+            "63.89"
+          ],
+          [
+            "60.76"
+          ]
+        ],
+        [
+          [
+            "63.37"
+          ],
+          [
+            "61.46"
+          ]
+        ],
+        [
+          [
+            "63.19"
+          ],
+          [
+            "60.07"
+          ]
+        ],
+        [
+          [
+            "64.24"
+          ],
+          [
+            "60.07"
+          ]
+        ]
+      ]
+    ],
+    "code-budget": [
+      [
+        [
+          [
+            "48"
+          ],
+          [
+            "130"
+          ],
+          [
+            "232"
+          ],
+          [
+            "-26.6",
+            "-34.1",
+            "-19.0"
+          ]
+        ],
+        [
+          [
+            "101"
+          ],
+          [
+            "305"
+          ],
+          [
+            "237"
+          ],
+          [
+            "+17.7",
+            "10.4",
+            "25.0"
+          ]
+        ],
+        [
+          [
+            "111"
+          ],
+          [
+            "334"
+          ],
+          [
+            "239"
+          ],
+          [
+            "+24.7",
+            "17.7",
+            "31.8"
+          ]
+        ],
+        [
+          [
+            "115"
+          ],
+          [
+            "343"
+          ],
+          [
+            "239"
+          ],
+          [
+            "+27.1",
+            "20.1",
+            "34.1"
+          ]
+        ]
+      ]
+    ],
+    "code-ranks": [
+      [
+        [
+          [
+            "1024"
+          ],
+          [
+            "56",
+            "64"
+          ],
+          [
+            "50",
+            "64"
+          ],
+          [
+            "48",
+            "64"
+          ],
+          [
+            "52",
+            "64"
+          ],
+          [
+            "47",
+            "64"
+          ]
+        ],
+        [
+          [
+            "1024"
+          ],
+          [
+            "28",
+            "32"
+          ],
+          [
+            "80",
+            "96"
+          ],
+          [
+            "57",
+            "96"
+          ],
+          [
+            "89",
+            "96"
+          ],
+          [
+            "58",
+            "96"
+          ]
+        ],
+        [
+          [
+            "2048"
+          ],
+          [
+            "23",
+            "24"
+          ],
+          [
+            "47",
+            "48"
+          ],
+          [
+            "24",
+            "48"
+          ],
+          [
+            "46",
+            "48"
+          ],
+          [
+            "32",
+            "48"
+          ]
+        ],
+        [
+          [
+            "512"
+          ],
+          [
+            "59",
+            "96"
+          ],
+          [
+            "34",
+            "96"
+          ],
+          [
+            "46",
+            "96"
+          ],
+          [
+            "41",
+            "96"
+          ],
+          [
+            "37",
+            "96"
+          ]
+        ],
+        [
+          [
+            "512"
+          ],
+          [
+            "65",
+            "96"
+          ],
+          [
+            "46",
+            "96"
+          ],
+          [
+            "40",
+            "96"
+          ],
+          [
+            "50",
+            "96"
+          ],
+          [
+            "46",
+            "96"
+          ]
+        ]
+      ]
+    ],
+    "code-site": [
+      [
+        [
+          [
+            "2048"
+          ],
+          [
+            "144"
+          ],
+          [
+            "83"
+          ],
+          [
+            "78"
+          ],
+          [
+            "72"
+          ]
+        ],
+        [
+          [
+            "4096"
+          ],
+          [
+            "48"
+          ],
+          [
+            "13"
+          ],
+          [
+            "14"
+          ],
+          [
+            "18"
+          ]
+        ],
+        [
+          [
+            "2048"
+          ],
+          [
+            "72"
+          ],
+          [
+            "62"
+          ],
+          [
+            "62"
+          ],
+          [
+            "64"
+          ]
+        ],
+        [
+          [
+            "2048"
+          ],
+          [
+            "48"
+          ],
+          [
+            "41"
+          ],
+          [
+            "42"
+          ],
+          [
+            "39"
+          ]
+        ]
+      ]
+    ],
+    "external": [
+      [
+        [
+          [
+            "20",
+            "24"
+          ],
+          [
+            "22",
+            "24"
+          ],
+          [
+            "389"
+          ]
+        ],
+        [
+          [
+            "56",
+            "72"
+          ],
+          [
+            "62",
+            "72"
+          ],
+          [
+            "377"
+          ]
+        ],
+        [
+          [
+            "54",
+            "72"
+          ],
+          [
+            "62",
+            "72"
+          ],
+          [
+            "407"
+          ]
+        ],
+        [
+          [
+            "53",
+            "72"
+          ],
+          [
+            "59",
+            "72"
+          ],
+          [
+            "417"
+          ]
+        ],
+        [
+          [
+            "51",
+            "72"
+          ],
+          [
+            "63",
+            "72"
+          ],
+          [
+            "441"
+          ]
+        ],
+        [
+          [
+            "50",
+            "72"
+          ],
+          [
+            "53",
+            "72"
+          ],
+          [
+            "272"
+          ]
+        ],
+        [
+          [
+            "35",
+            "72"
+          ],
+          [
+            "35",
+            "72"
+          ],
+          [
+            "126"
+          ]
+        ],
+        [
+          [
+            "53",
+            "72"
+          ],
+          [
+            "64",
+            "72"
+          ],
+          [
+            "385"
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "7",
+            "24"
+          ],
+          [
+            "6",
+            "24"
+          ]
+        ],
+        [
+          [
+            "8",
+            "24"
+          ],
+          [
+            "6",
+            "24"
+          ]
+        ],
+        [
+          [
+            "3",
+            "24"
+          ],
+          [
+            "5",
+            "24"
+          ]
+        ],
+        [
+          [
+            "10",
+            "24"
+          ],
+          [
+            "8",
+            "24"
+          ]
+        ]
+      ]
+    ],
+    "fourbit-comparison": [
+      [
+        [
+          [
+            "6",
+            "8"
+          ],
+          [
+            "7",
+            "8"
+          ],
+          []
+        ],
+        [
+          [
+            "14",
+            "24"
+          ],
+          [
+            "23",
+            "24"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "48.7"
+          ]
+        ],
+        [
+          [
+            "15",
+            "24"
+          ],
+          [
+            "22",
+            "24"
+          ],
+          [
+            "2",
+            "3"
+          ],
+          [
+            "97.5"
+          ]
+        ],
+        [
+          [
+            "16",
+            "24"
+          ],
+          [
+            "22",
+            "24"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "49.5"
+          ]
+        ],
+        [
+          [
+            "15",
+            "24"
+          ],
+          [
+            "22",
+            "24"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "49.5"
+          ]
+        ]
+      ]
+    ],
+    "fresh-binary": [
+      [
+        [
+          [
+            "529"
+          ],
+          []
+        ],
+        [
+          [
+            "551"
+          ],
+          [
+            "552"
+          ],
+          [
+            "3.63"
+          ],
+          [
+            "15.4"
+          ]
+        ],
+        [
+          [
+            "547"
+          ],
+          [
+            "546"
+          ],
+          []
+        ],
+        [
+          [
+            "552"
+          ],
+          [
+            "552"
+          ],
+          [
+            "3.67"
+          ],
+          [
+            "15.3"
+          ]
+        ],
+        [
+          [
+            "539"
+          ],
+          [
+            "539"
+          ],
+          [
+            "4.80"
+          ],
+          [
+            "17.9"
+          ]
+        ],
+        [
+          [
+            "552"
+          ],
+          [
+            "551"
+          ],
+          [
+            "3.72"
+          ],
+          [
+            "15.3"
+          ]
+        ],
+        [
+          [
+            "551"
+          ],
+          [
+            "550"
+          ],
+          [
+            "7.92"
+          ],
+          [
+            "24.0"
+          ]
+        ],
+        [
+          [
+            "550"
+          ],
+          [
+            "549"
+          ],
+          [
+            "8.20"
+          ],
+          [
+            "24.7"
+          ]
+        ]
+      ]
+    ],
+    "fresh-sequence": [
+      [
+        [
+          [
+            "9"
+          ],
+          [
+            "22"
+          ],
+          [
+            "0"
+          ]
+        ],
+        [
+          [
+            "11"
+          ],
+          [
+            "21"
+          ],
+          [
+            "0"
+          ]
+        ],
+        [
+          [
+            "10"
+          ],
+          [
+            "10"
+          ],
+          [
+            "1"
+          ]
+        ],
+        [
+          [
+            "5"
+          ],
+          [
+            "5"
+          ],
+          [
+            "1"
+          ]
+        ]
+      ]
+    ],
+    "loreft": [
+      [
+        [
+          [
+            "59"
+          ],
+          [
+            "43"
+          ],
+          [
+            "22"
+          ],
+          [
+            "6"
+          ],
+          [
+            "+11.1",
+            "4.2",
+            "18.8"
+          ]
+        ],
+        [
+          [
+            "83"
+          ],
+          [
+            "43"
+          ],
+          [
+            "42"
+          ],
+          [
+            "2"
+          ],
+          [
+            "+27.8",
+            "19.4",
+            "36.8"
+          ]
+        ]
+      ]
+    ],
+    "lp-output": [
+      [
+        [
+          [],
+          [
+            "15"
+          ],
+          [
+            "26"
+          ],
+          [
+            "0"
+          ]
+        ],
+        [
+          [],
+          [
+            "13"
+          ],
+          [
+            "26"
+          ],
+          [
+            "0"
+          ]
+        ],
+        [
+          [],
+          [
+            "1"
+          ],
+          [
+            "3"
+          ],
+          [
+            "29"
+          ]
+        ],
+        [
+          [],
+          [
+            "14"
+          ],
+          [
+            "26"
+          ],
+          [
+            "0"
+          ]
+        ],
+        [
+          [],
+          [
+            "12"
+          ],
+          [
+            "28"
+          ],
+          [
+            "0"
+          ]
+        ],
+        [
+          [],
+          [
+            "6"
+          ],
+          [
+            "7"
+          ],
+          [
+            "22"
+          ]
+        ],
+        [
+          [],
+          [
+            "14"
+          ],
+          [
+            "27"
+          ],
+          [
+            "0"
+          ]
+        ]
+      ]
+    ],
+    "moe": [
+      [
+        [
+          [
+            "2122"
+          ],
+          [
+            "1808"
+          ],
+          [
+            "1859"
+          ]
+        ],
+        [
+          [
+            "2252"
+          ],
+          [
+            "2086"
+          ],
+          [
+            "2174"
+          ]
+        ],
+        [
+          [
+            "2314"
+          ],
+          [
+            "2025"
+          ],
+          [
+            "2080"
+          ]
+        ],
+        [
+          [
+            "2306"
+          ],
+          [
+            "2137"
+          ],
+          [
+            "2161"
+          ]
+        ],
+        [
+          [
+            "2308"
+          ],
+          [
+            "2133"
+          ],
+          [
+            "2176"
+          ]
+        ],
+        [
+          [
+            "-0.31"
+          ],
+          [
+            "+4.38"
+          ],
+          [
+            "+3.16"
+          ]
+        ],
+        [
+          [
+            "-1.33",
+            "0.65"
+          ],
+          [
+            "2.85",
+            "5.91"
+          ],
+          [
+            "1.55",
+            "4.76"
+          ]
+        ]
+      ]
+    ],
+    "native-cost": [
+      [
+        [
+          [
+            "0"
+          ],
+          [
+            "22.6"
+          ],
+          [
+            "17.2"
+          ]
+        ],
+        [
+          [
+            "9.2"
+          ],
+          [
+            "22.2"
+          ],
+          [
+            "17.0"
+          ]
+        ],
+        [
+          [
+            "26.6"
+          ],
+          [
+            "23.4"
+          ],
+          [
+            "17.4"
+          ]
+        ],
+        [
+          [
+            "22.5"
+          ],
+          [
+            "23.5"
+          ],
+          [
+            "17.8"
+          ]
+        ],
+        [
+          [
+            "76.6"
+          ],
+          [
+            "15.7"
+          ],
+          [
+            "17.3"
+          ]
+        ],
+        [
+          [
+            "71.5"
+          ],
+          [
+            "7.4"
+          ],
+          [
+            "17.0"
+          ]
+        ],
+        [
+          [
+            "68.0"
+          ],
+          [
+            "22.2"
+          ],
+          [
+            "17.3"
+          ]
+        ]
+      ]
+    ],
+    "noncoding": [
+      [
+        [
+          [
+            "24"
+          ],
+          [
+            "17"
+          ],
+          [
+            "20"
+          ],
+          [
+            "17"
+          ]
+        ],
+        [
+          [
+            "39"
+          ],
+          [
+            "32"
+          ],
+          [
+            "35"
+          ],
+          [
+            "32"
+          ]
+        ],
+        [
+          [
+            "192"
+          ],
+          [
+            "138"
+          ],
+          [
+            "142"
+          ],
+          [
+            "144"
+          ]
+        ],
+        [
+          [
+            "192"
+          ],
+          [
+            "177"
+          ],
+          [
+            "177"
+          ],
+          [
+            "171"
+          ]
+        ],
+        [
+          [
+            "64"
+          ],
+          [
+            "15"
+          ],
+          [
+            "19"
+          ],
+          [
+            "22"
+          ]
+        ],
+        [
+          [
+            "64"
+          ],
+          [
+            "50"
+          ],
+          [
+            "49"
+          ],
+          [
+            "44"
+          ]
+        ],
+        [
+          [
+            "48"
+          ],
+          [
+            "44"
+          ],
+          [
+            "42"
+          ],
+          [
+            "44"
+          ]
+        ]
+      ]
+    ],
+    "original-public": [
+      [
+        [
+          [
+            "47"
+          ],
+          [
+            "52"
+          ],
+          [
+            "56"
+          ],
+          [
+            "48",
+            "128"
+          ],
+          [
+            "28",
+            "32"
+          ]
+        ],
+        [
+          [
+            "43"
+          ],
+          [
+            "46"
+          ],
+          [
+            "50"
+          ],
+          [
+            "116",
+            "384"
+          ],
+          [
+            "80",
+            "96"
+          ]
+        ],
+        [
+          [
+            "48"
+          ],
+          [
+            "48"
+          ],
+          [
+            "48"
+          ],
+          [
+            "213",
+            "384"
+          ],
+          [
+            "57",
+            "96"
+          ]
+        ],
+        [
+          [
+            "49"
+          ],
+          [
+            "51"
+          ],
+          [
+            "52"
+          ],
+          [
+            "130",
+            "384"
+          ],
+          [
+            "89",
+            "96"
+          ]
+        ],
+        [
+          [
+            "46"
+          ],
+          [
+            "47"
+          ],
+          [
+            "47"
+          ],
+          [
+            "232",
+            "384"
+          ],
+          [
+            "58",
+            "96"
+          ]
+        ]
+      ]
+    ],
+    "parent-checks": [
+      [
+        [
+          [
+            "56"
+          ],
+          [
+            "62"
+          ],
+          [
+            "15"
+          ],
+          [
+            "62"
+          ],
+          [
+            "65"
+          ],
+          [
+            "9"
+          ]
+        ],
+        [
+          [
+            "54"
+          ],
+          [
+            "63"
+          ],
+          [
+            "18"
+          ],
+          [
+            "62"
+          ],
+          [
+            "66"
+          ],
+          [
+            "10"
+          ]
+        ],
+        [
+          [
+            "53"
+          ],
+          [
+            "62"
+          ],
+          [
+            "19"
+          ],
+          [
+            "64"
+          ],
+          [
+            "66"
+          ],
+          [
+            "8"
+          ]
+        ]
+      ]
+    ],
+    "pruning": [
+      [
+        [
+          [
+            "122"
+          ],
+          [
+            "0"
+          ],
+          [
+            "7.281"
+          ],
+          [
+            "64"
+          ],
+          [
+            "0.0000"
+          ]
+        ],
+        [
+          [
+            "122"
+          ],
+          [
+            "0"
+          ],
+          [
+            "4.093"
+          ],
+          [
+            "48"
+          ],
+          [
+            "0.2488"
+          ]
+        ],
+        [
+          [
+            "122"
+          ],
+          [
+            "30"
+          ],
+          [
+            "2.340"
+          ],
+          [
+            "45"
+          ],
+          [
+            "0.3254"
+          ]
+        ],
+        [
+          [
+            "116"
+          ],
+          [
+            "0"
+          ],
+          [
+            "4.931"
+          ],
+          [
+            "47"
+          ],
+          [
+            "0.2445"
+          ]
+        ],
+        [
+          [
+            "122"
+          ],
+          [
+            "0"
+          ],
+          [
+            "3.625"
+          ],
+          [
+            "49"
+          ],
+          [
+            "0.2550"
+          ]
+        ]
+      ]
+    ],
+    "quant-coding": [
+      [
+        [
+          [
+            "6",
+            "8"
+          ],
+          [
+            "7",
+            "8"
+          ]
+        ],
+        [
+          [
+            "14",
+            "24"
+          ],
+          [
+            "23",
+            "24"
+          ]
+        ],
+        [
+          [
+            "15",
+            "24"
+          ],
+          [
+            "22",
+            "24"
+          ]
+        ],
+        [
+          [
+            "16",
+            "24"
+          ],
+          [
+            "22",
+            "24"
+          ]
+        ],
+        [
+          [
+            "15",
+            "24"
+          ],
+          [
+            "22",
+            "24"
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "8",
+            "8"
+          ],
+          [
+            "8",
+            "8"
+          ]
+        ],
+        [
+          [
+            "20",
+            "24"
+          ],
+          [
+            "23",
+            "24"
+          ]
+        ],
+        [
+          [
+            "18",
+            "24"
+          ],
+          [
+            "23",
+            "24"
+          ]
+        ],
+        [
+          [
+            "18",
+            "24"
+          ],
+          [
+            "23",
+            "24"
+          ]
+        ],
+        [
+          [
+            "8",
+            "24"
+          ],
+          [
+            "8",
+            "24"
+          ]
+        ]
+      ]
+    ],
+    "quant-cost": [
+      [
+        [
+          [
+            "48.7"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "+8.33"
+          ],
+          [
+            "0.438"
+          ]
+        ],
+        [
+          [
+            "97.5"
+          ],
+          [
+            "2",
+            "3"
+          ],
+          [
+            "+4.17"
+          ],
+          [
+            "0.219"
+          ]
+        ],
+        [
+          [
+            "49.5"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "+4.17"
+          ],
+          [
+            "0.219"
+          ]
+        ],
+        [
+          [
+            "49.5"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "+4.17"
+          ],
+          [
+            "0.219"
+          ]
+        ]
+      ]
+    ],
+    "rank-one-generalization": [
+      [
+        [
+          [
+            "164"
+          ],
+          [
+            "98"
+          ],
+          [
+            "99"
+          ],
+          [
+            "97"
+          ],
+          [
+            "100"
+          ]
+        ],
+        [
+          [
+            "128"
+          ],
+          [
+            "48"
+          ],
+          [
+            "40"
+          ],
+          [
+            "43"
+          ],
+          [
+            "34"
+          ]
+        ]
+      ]
+    ],
+    "ranks": [
+      [
+        [
+          [
+            "79.12"
+          ],
+          [
+            "77.58"
+          ],
+          [
+            "83.35"
+          ],
+          [
+            "79.71"
+          ],
+          [
+            "84.44"
+          ]
+        ],
+        [
+          [
+            "1.695"
+          ],
+          [
+            "1.528"
+          ],
+          [
+            "0.883"
+          ],
+          [
+            "1.484"
+          ],
+          [
+            "0.930"
+          ]
+        ],
+        [
+          [
+            "7"
+          ],
+          [
+            "8"
+          ],
+          [
+            "10"
+          ],
+          [
+            "9"
+          ],
+          [
+            "10"
+          ]
+        ],
+        [
+          [
+            "10"
+          ],
+          [
+            "10"
+          ],
+          [
+            "10"
+          ],
+          [
+            "11"
+          ],
+          [
+            "11"
+          ]
+        ],
+        [
+          [
+            "13"
+          ],
+          [
+            "14"
+          ],
+          [
+            "10"
+          ],
+          [
+            "14"
+          ],
+          [
+            "11"
+          ]
+        ],
+        [
+          [
+            "13"
+          ],
+          [
+            "15"
+          ],
+          [
+            "10"
+          ],
+          [
+            "14"
+          ],
+          [
+            "11"
+          ]
+        ],
+        [
+          [
+            "23"
+          ],
+          [
+            "23",
+            "24"
+          ],
+          [
+            "12",
+            "12"
+          ],
+          [
+            "23",
+            "23"
+          ],
+          [
+            "18",
+            "14"
+          ]
+        ]
+      ]
+    ],
+    "rival": [
+      [
+        [
+          [
+            "32"
+          ],
+          [
+            "41"
+          ],
+          [
+            "9.2"
+          ],
+          [
+            "26.4"
+          ],
+          [
+            "59"
+          ],
+          [
+            "83"
+          ],
+          [
+            "8.7"
+          ],
+          [
+            "50.4"
+          ]
+        ],
+        [
+          [
+            "33"
+          ],
+          [
+            "42"
+          ],
+          [
+            "26.6"
+          ],
+          [
+            "27.7"
+          ],
+          [
+            "60"
+          ],
+          [
+            "78"
+          ],
+          [
+            "25.9"
+          ],
+          [
+            "51.4"
+          ]
+        ],
+        [
+          [
+            "33"
+          ],
+          [
+            "39"
+          ],
+          [
+            "68.0"
+          ],
+          [
+            "23.4"
+          ],
+          [
+            "56"
+          ],
+          [
+            "72"
+          ],
+          [
+            "64.7"
+          ],
+          [
+            "53.9"
+          ]
+        ]
+      ]
+    ],
+    "rival-paired": [
+      [
+        [
+          [
+            "3",
+            "-2"
+          ],
+          [
+            "+2.08",
+            "-8.33",
+            "12.50"
+          ],
+          [
+            "9",
+            "-14"
+          ],
+          [
+            "-3.47",
+            "-9.72",
+            "2.08"
+          ]
+        ],
+        [
+          [
+            "6",
+            "-3"
+          ],
+          [
+            "+6.25",
+            "-8.33",
+            "22.92"
+          ],
+          [
+            "10",
+            "-4"
+          ],
+          [
+            "+4.17",
+            "-0.69",
+            "9.03"
+          ]
+        ],
+        [
+          [
+            "5",
+            "-3"
+          ],
+          [
+            "+4.17",
+            "-2.08",
+            "10.42"
+          ],
+          [
+            "15",
+            "-4"
+          ],
+          [
+            "+7.64",
+            "2.08",
+            "13.19"
+          ]
+        ]
+      ]
+    ],
+    "rival-splits": [
+      [
+        [
+          [
+            "29"
+          ],
+          [
+            "27"
+          ],
+          [
+            "27"
+          ],
+          [
+            "45"
+          ],
+          [
+            "25"
+          ],
+          [
+            "13"
+          ]
+        ],
+        [
+          [
+            "28"
+          ],
+          [
+            "25"
+          ],
+          [
+            "25"
+          ],
+          [
+            "45"
+          ],
+          [
+            "21"
+          ],
+          [
+            "12"
+          ]
+        ],
+        [
+          [
+            "25"
+          ],
+          [
+            "25"
+          ],
+          [
+            "22"
+          ],
+          [
+            "45"
+          ],
+          [
+            "19"
+          ],
+          [
+            "8"
+          ]
+        ]
+      ]
+    ],
+    "routed-code": [
+      [
+        [
+          [
+            "27",
+            "48"
+          ],
+          [
+            "56.25"
+          ],
+          [
+            "2"
+          ],
+          [],
+          [
+            "16.9"
+          ]
+        ],
+        [
+          [
+            "76",
+            "144"
+          ],
+          [
+            "52.78"
+          ],
+          [
+            "5"
+          ],
+          [
+            "6.1"
+          ],
+          [
+            "17.5"
+          ]
+        ],
+        [
+          [
+            "54",
+            "144"
+          ],
+          [
+            "37.50"
+          ],
+          [
+            "25"
+          ],
+          [
+            "57.1"
+          ],
+          [
+            "21.3"
+          ]
+        ],
+        [
+          [
+            "81",
+            "144"
+          ],
+          [
+            "56.25"
+          ],
+          [
+            "5"
+          ],
+          [
+            "6.1"
+          ],
+          [
+            "19.0"
+          ]
+        ]
+      ]
+    ],
+    "selector-repair": [
+      [
+        [
+          [
+            "77.60"
+          ]
+        ],
+        [
+          [
+            "77.60"
+          ]
+        ],
+        [
+          [
+            "77.80"
+          ]
+        ],
+        [
+          [
+            "79.04"
+          ]
+        ],
+        [
+          [
+            "78.61"
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "97"
+          ],
+          [
+            "1"
+          ]
+        ],
+        [
+          [
+            "95"
+          ],
+          [
+            "11"
+          ]
+        ],
+        [
+          [
+            "95"
+          ],
+          [
+            "11"
+          ]
+        ],
+        [
+          [
+            "99"
+          ],
+          [
+            "13"
+          ]
+        ],
+        [
+          [
+            "97"
+          ],
+          [
+            "14"
+          ]
+        ],
+        [
+          [
+            "95"
+          ],
+          [
+            "11"
+          ]
+        ],
+        [
+          [
+            "98"
+          ],
+          [
+            "9"
+          ]
+        ]
+      ]
+    ],
+    "small-functions": [
+      [
+        [
+          [
+            "59"
+          ],
+          [
+            "59"
+          ],
+          [
+            "65"
+          ],
+          [
+            "65"
+          ]
+        ],
+        [
+          [
+            "43"
+          ],
+          [
+            "43"
+          ],
+          [
+            "58"
+          ],
+          [
+            "58"
+          ]
+        ],
+        [
+          [
+            "33"
+          ],
+          [
+            "34"
+          ],
+          [
+            "48"
+          ],
+          [
+            "46"
+          ]
+        ],
+        [
+          [
+            "46"
+          ],
+          [
+            "46"
+          ],
+          [
+            "40"
+          ],
+          [
+            "40"
+          ]
+        ],
+        [
+          [
+            "41"
+          ],
+          [
+            "41"
+          ],
+          [
+            "49"
+          ],
+          [
+            "50"
+          ]
+        ],
+        [
+          [
+            "37"
+          ],
+          [
+            "37"
+          ],
+          [
+            "46"
+          ],
+          [
+            "46"
+          ]
+        ]
+      ]
+    ],
+    "spelling-transport": [
+      [
+        [
+          [
+            "86",
+            "192"
+          ],
+          [
+            "230",
+            "576"
+          ],
+          [
+            "232",
+            "576"
+          ]
+        ],
+        [
+          [
+            "40",
+            "96"
+          ],
+          [
+            "119",
+            "288"
+          ],
+          [
+            "116",
+            "288"
+          ]
+        ],
+        [
+          [
+            "129",
+            "192"
+          ],
+          [
+            "172",
+            "192"
+          ],
+          [
+            "174",
+            "192"
+          ]
+        ],
+        [
+          [
+            "313",
+            "384"
+          ],
+          [
+            "899",
+            "1152"
+          ],
+          [
+            "885",
+            "1152"
+          ]
+        ],
+        [
+          [
+            "22",
+            "48"
+          ],
+          [
+            "22",
+            "48"
+          ],
+          [
+            "24",
+            "48"
+          ]
+        ]
+      ]
+    ]
+  },
+  "statistics": {
+    "binary": [
+      [
+        2122,
+        1808,
+        1859
+      ],
+      [
+        2252,
+        2086,
+        2174
+      ],
+      [
+        2314,
+        2025,
+        2080
+      ],
+      [
+        2306,
+        2137,
+        2161
+      ],
+      [
+        2308,
+        2133,
+        2176
+      ]
+    ],
+    "choices": [
+      [
+        64.06,
+        58.85
+      ],
+      [
+        63.89,
+        60.76
+      ],
+      [
+        63.37,
+        61.46
+      ],
+      [
+        63.19,
+        60.07
+      ],
+      [
+        64.24,
+        60.07
+      ]
+    ],
+    "code-budget": {
+      "1024": [
+        111,
+        334,
+        239
+      ],
+      "2048": [
+        115,
+        343,
+        239
+      ],
+      "256": [
+        48,
+        130,
+        232
+      ],
+      "512": [
+        101,
+        305,
+        237
+      ]
+    },
+    "code-ranks": [
+      [
+        56,
+        50,
+        48,
+        52,
+        47
+      ],
+      [
+        28,
+        80,
+        57,
+        89,
+        58
+      ],
+      [
+        23,
+        47,
+        24,
+        46,
+        32
+      ],
+      [
+        59,
+        34,
+        46,
+        41,
+        37
+      ],
+      [
+        65,
+        46,
+        40,
+        50,
+        46
+      ]
+    ],
+    "code-site": [
+      [
+        83,
+        78,
+        72
+      ],
+      [
+        13,
+        14,
+        18
+      ],
+      [
+        62,
+        62,
+        64
+      ],
+      [
+        41,
+        42,
+        39
+      ]
+    ],
+    "external": {
+      "contest_at_4096": {
+        "dgme16/A": 7,
+        "dgme16/B": 6,
+        "lora16/A": 3,
+        "lora16/B": 5,
+        "parent/shared": 11,
+        "rival_dgme16/A": 8,
+        "rival_dgme16/B": 6,
+        "site_lora16/A": 10,
+        "site_lora16/B": 8
+      },
+      "donor_and_refit": {
+        "attention_lora16": [
+          35,
+          35
+        ],
+        "dgme16": [
+          56,
+          62
+        ],
+        "dgme_reader_ce16": [
+          50,
+          53
+        ],
+        "donor": [
+          56,
+          62
+        ],
+        "parent": [
+          20,
+          22
+        ],
+        "random": [
+          51,
+          63
+        ],
+        "site_lora16": [
+          53,
+          64
+        ]
+      },
+      "protected": [
+        53,
+        59
+      ],
+      "rival_update": [
+        54,
+        62
+      ]
+    },
+    "fourbit-comparison": [
+      [
+        6,
+        7
+      ],
+      [
+        14,
+        23
+      ],
+      [
+        15,
+        22
+      ],
+      [
+        16,
+        22
+      ],
+      [
+        15,
+        22
+      ]
+    ],
+    "fresh-binary": {
+      "base": [
+        529,
+        529
+      ],
+      "energy_and_seconds": {
+        "hinge32": [
+          3.63,
+          15.4
+        ],
+        "lora": [
+          8.2,
+          24.7
+        ],
+        "lora-packed": [
+          7.92,
+          24.0
+        ],
+        "ordinary32": [
+          3.67,
+          15.3
+        ],
+        "ordinary48": [
+          4.8,
+          17.9
+        ],
+        "shortfall32": [
+          3.72,
+          15.3
+        ]
+      },
+      "hinge32": [
+        551,
+        552
+      ],
+      "lora": [
+        550,
+        549
+      ],
+      "lora-packed": [
+        551,
+        550
+      ],
+      "ordinary32": [
+        552,
+        552
+      ],
+      "ordinary48": [
+        539,
+        539
+      ],
+      "rival_update": [
+        547,
+        546
+      ],
+      "shortfall32": [
+        552,
+        551
+      ]
+    },
+    "fresh-sequence": [
+      [
+        9,
+        22,
+        0
+      ],
+      [
+        11,
+        21,
+        0
+      ],
+      [
+        10,
+        10,
+        1
+      ],
+      [
+        5,
+        5,
+        1
+      ]
+    ],
+    "loreft": {
+      "2048": [
+        83,
+        43,
+        42,
+        2
+      ],
+      "512": [
+        59,
+        43,
+        22,
+        6
+      ]
+    },
+    "lp-output": {
+      "lp8/1188": [
+        6,
+        7,
+        22
+      ],
+      "lp8/188": [
+        1,
+        3,
+        29
+      ],
+      "lp8_norm/1188": [
+        14,
+        27,
+        0
+      ],
+      "lp8_norm/188": [
+        14,
+        26,
+        0
+      ],
+      "ordinary8/1188": [
+        12,
+        28,
+        0
+      ],
+      "ordinary8/188": [
+        13,
+        26,
+        0
+      ],
+      "parent/shared": [
+        15,
+        26,
+        0
+      ]
+    },
+    "moe": [
+      [
+        2122,
+        1808,
+        1859
+      ],
+      [
+        2252,
+        2086,
+        2174
+      ],
+      [
+        2314,
+        2025,
+        2080
+      ],
+      [
+        2306,
+        2137,
+        2161
+      ],
+      [
+        2308,
+        2133,
+        2176
+      ]
+    ],
+    "native-cost": {
+      "Attention LoRA": [
+        71.5,
+        7.4,
+        17.0
+      ],
+      "DGME, donor selection": [
+        9.2,
+        22.2,
+        17.0
+      ],
+      "DGME, reader refitted by cross-entropy": [
+        76.6,
+        15.7,
+        17.3
+      ],
+      "Same-site LoRA": [
+        68.0,
+        22.2,
+        17.3
+      ],
+      "Unedited": [
+        0.0,
+        22.6,
+        17.2
+      ],
+      "protected": [
+        22.5,
+        23.5,
+        17.8
+      ],
+      "rival_private24": [
+        26.6,
+        23.4,
+        17.4
+      ]
+    },
+    "noncoding": [
+      [
+        17,
+        20,
+        17
+      ],
+      [
+        32,
+        35,
+        32
+      ],
+      [
+        138,
+        142,
+        144
+      ],
+      [
+        177,
+        177,
+        171
+      ],
+      [
+        15,
+        19,
+        22
+      ],
+      [
+        50,
+        49,
+        44
+      ],
+      [
+        44,
+        42,
+        44
+      ]
+    ],
+    "original-public": [
+      [
+        47,
+        52,
+        56,
+        48,
+        28
+      ],
+      [
+        43,
+        46,
+        50,
+        116,
+        80
+      ],
+      [
+        48,
+        48,
+        48,
+        213,
+        57
+      ],
+      [
+        49,
+        51,
+        52,
+        130,
+        89
+      ],
+      [
+        46,
+        47,
+        47,
+        232,
+        58
+      ]
+    ],
+    "parent-checks": [
+      [
+        56,
+        62,
+        15,
+        62,
+        65,
+        9
+      ],
+      [
+        54,
+        63,
+        18,
+        62,
+        66,
+        10
+      ],
+      [
+        53,
+        62,
+        19,
+        64,
+        66,
+        8
+      ]
+    ],
+    "pruning": [
+      [
+        122,
+        0,
+        7.281,
+        64,
+        0.0
+      ],
+      [
+        122,
+        0,
+        4.093,
+        48,
+        0.2488
+      ],
+      [
+        122,
+        30,
+        2.34,
+        45,
+        0.3254
+      ],
+      [
+        116,
+        0,
+        4.931,
+        47,
+        0.2445
+      ],
+      [
+        122,
+        0,
+        3.625,
+        49,
+        0.255
+      ]
+    ],
+    "quant-coding": {
+      "BF16": [
+        [
+          8,
+          8
+        ],
+        [
+          20,
+          23
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          8,
+          8
+        ]
+      ],
+      "NF4": [
+        [
+          6,
+          7
+        ],
+        [
+          14,
+          23
+        ],
+        [
+          15,
+          22
+        ],
+        [
+          16,
+          22
+        ],
+        [
+          15,
+          22
+        ]
+      ]
+    },
+    "quant-cost": {
+      "loftq_site16": [
+        49.5,
+        4.17,
+        0.219
+      ],
+      "qdgme16": [
+        48.7,
+        8.33,
+        0.438
+      ],
+      "qlora_site16": [
+        49.5,
+        4.17,
+        0.219
+      ],
+      "rival_qdgme16": [
+        97.5,
+        4.17,
+        0.219
+      ]
+    },
+    "rank-one-generalization": [
+      [
+        98,
+        99,
+        97,
+        100
+      ],
+      [
+        48,
+        40,
+        43,
+        34
+      ]
+    ],
+    "ranks": [
+      [
+        79.12,
+        77.58,
+        83.35,
+        79.71,
+        84.44
+      ],
+      [
+        1.695,
+        1.528,
+        0.883,
+        1.484,
+        0.93
+      ],
+      [
+        7,
+        8,
+        10,
+        9,
+        10
+      ],
+      [
+        10,
+        10,
+        10,
+        11,
+        11
+      ],
+      [
+        13,
+        14,
+        10,
+        14,
+        11
+      ],
+      [
+        13,
+        15,
+        10,
+        14,
+        11
+      ],
+      [
+        23,
+        23,
+        12,
+        23,
+        18
+      ],
+      [
+        23,
+        24,
+        12,
+        23,
+        14
+      ]
+    ],
+    "rival": {
+      "external": {
+        "dgme16": [
+          59,
+          83,
+          8.7,
+          50.4
+        ],
+        "rival_dgme16": [
+          60,
+          78,
+          25.9,
+          51.4
+        ],
+        "site_lora16": [
+          56,
+          72,
+          64.7,
+          53.9
+        ]
+      },
+      "private": {
+        "dgme16": [
+          32,
+          41,
+          9.2,
+          26.4
+        ],
+        "rival_dgme16": [
+          33,
+          42,
+          26.6,
+          27.7
+        ],
+        "site_lora16": [
+          33,
+          39,
+          68.0,
+          23.4
+        ]
+      }
+    },
+    "rival-paired": {
+      "external": {
+        "dgme16 minus site_lora16": [
+          15,
+          4,
+          7.64
+        ],
+        "rival_dgme16 minus dgme16": [
+          9,
+          14,
+          -3.47
+        ],
+        "rival_dgme16 minus site_lora16": [
+          10,
+          4,
+          4.17
+        ]
+      },
+      "private": {
+        "dgme16 minus site_lora16": [
+          5,
+          3,
+          4.17
+        ],
+        "rival_dgme16 minus dgme16": [
+          3,
+          2,
+          2.08
+        ],
+        "rival_dgme16 minus site_lora16": [
+          6,
+          3,
+          6.25
+        ]
+      }
+    },
+    "rival-splits": [
+      [
+        29,
+        27,
+        27,
+        45,
+        25,
+        13
+      ],
+      [
+        28,
+        25,
+        25,
+        45,
+        21,
+        12
+      ],
+      [
+        25,
+        25,
+        22,
+        45,
+        19,
+        8
+      ]
+    ],
+    "routed-code": {
+      "attention_lora16": {
+        "answer_s": 21.3,
+        "at_cap": 25,
+        "denominator": 144,
+        "fit_s": 57.1,
+        "passes": 54,
+        "rate": 37.5
+      },
+      "dgme16": {
+        "answer_s": 17.5,
+        "at_cap": 5,
+        "denominator": 144,
+        "fit_s": 6.1,
+        "passes": 76,
+        "rate": 52.78
+      },
+      "parent": {
+        "answer_s": 16.9,
+        "at_cap": 2,
+        "denominator": 48,
+        "fit_s": null,
+        "passes": 27,
+        "rate": 56.25
+      },
+      "site_lora16": {
+        "answer_s": 19.0,
+        "at_cap": 5,
+        "denominator": 144,
+        "fit_s": 6.1,
+        "passes": 81,
+        "rate": 56.25
+      }
+    },
+    "selector-repair": {
+      "repairs": {
+        "lora1_donor": [
+          98,
+          9
+        ],
+        "original_donor": [
+          95,
+          11
+        ],
+        "original_random": [
+          95,
+          11
+        ],
+        "paired_donor": [
+          99,
+          13
+        ],
+        "paired_random": [
+          97,
+          14
+        ],
+        "rival_update": [
+          95,
+          11
+        ],
+        "unedited": [
+          97,
+          1
+        ]
+      },
+      "selection_percent": [
+        77.6,
+        77.6,
+        77.8,
+        79.04,
+        78.61
+      ]
+    },
+    "small-functions": [
+      [
+        59,
+        59,
+        65,
+        65
+      ],
+      [
+        43,
+        43,
+        58,
+        58
+      ],
+      [
+        33,
+        34,
+        48,
+        46
+      ],
+      [
+        46,
+        46,
+        40,
+        40
+      ],
+      [
+        41,
+        41,
+        49,
+        50
+      ],
+      [
+        37,
+        37,
+        46,
+        46
+      ]
+    ],
+    "spelling-transport": {
+      "table_correct": [
+        [
+          86,
+          230,
+          232
+        ],
+        [
+          40,
+          119,
+          116
+        ],
+        [
+          129,
+          172,
+          174
+        ],
+        [
+          313,
+          899,
+          885
+        ],
+        [
+          22,
+          22,
+          24
+        ]
+      ],
+      "table_denominators": [
+        [
+          192,
+          576,
+          576
+        ],
+        [
+          96,
+          288,
+          288
+        ],
+        [
+          192,
+          192,
+          192
+        ],
+        [
+          384,
+          1152,
+          1152
+        ],
+        [
+          48,
+          48,
+          48
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,960 @@
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx,geometry}
+\usepackage[authoryear,round]{natbib}
+\usepackage[unicode,colorlinks,bookmarksnumbered=false]{hyperref}
+\usepackage{tikz,etoolbox}
+\geometry{left=1in,right=1in,top=.74in,bottom=.74in,
+          headheight=14pt,headsep=10pt,footskip=24pt}
+% Center the folio and leave the running head empty.
+\makeatletter
+\def\ps@folio{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfil\normalfont\footnotesize\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\let\ps@plain\ps@folio
+\makeatother
+\setlength{\emergencystretch}{1.6em}
+\linespread{1.00}
+\newcommand{\dgmeleading}{12pt}
+\apptocmd{\normalsize}{\fontsize{10.5pt}{\dgmeleading}\selectfont}{}{}
+\AtBeginDocument{\normalsize}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1.65ex plus -.45ex minus -.15ex}{.65ex}{\normalfont\large\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{0pt}{.4ex plus .1ex}{-.6em}{\normalfont\bfseries}}
+\makeatother
+\definecolor{dgmecrimson}{HTML}{991F37}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=dgmecrimson,urlcolor=dgmecrimson}
+\makeatletter
+\AtBeginDocument{%
+  \newcommand{\dgmeCite}[1]{{\color{dgmecrimson}#1}}%
+  \let\dgme@makefnmark\@makefnmark
+  \renewcommand{\@makefnmark}{{\color{dgmecrimson}\dgme@makefnmark}}%
+}
+\makeatother
+\hypersetup{pdftitle={Donor-guided margin editing},pdfauthor={Sergiu Alexandru Bîsceanu},
+ pdfsubject={Supervised weight edits for binary decisions and executable code}}
+\newcommand{\smallcap}[1]{\par\noindent{\footnotesize\textsc{#1}}\par\nobreak\smallskip}
+\newcommand{\legendtext}[1]{\par\smallskip\noindent{\footnotesize #1\par}}
+% Keep each comparison next to the protocol it measures.
+\newenvironment{tabblock}
+ {\par\addvspace{5pt plus 1pt}\begingroup\renewenvironment{center}{\par\centering}{\par}\noindent\begin{minipage}{\linewidth}}
+ {\end{minipage}\par\endgroup\addvspace{4pt plus 1pt}}
+\setlength{\intextsep}{4pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{4pt plus 2pt minus 1pt}
+\setlength{\floatsep}{4pt plus 2pt minus 1pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.00}
+\newcommand{\pp}{\,\mathrm{pp}}
+\newcounter{evidencetable}
+\newcommand{\tabcaption}[2]{\refstepcounter{evidencetable}\label{#1}\smallcap{Table \theevidencetable. #2}}
+\title{Donor-guided margin editing}
+\author{Sergiu Alexandru B\^{\i}sceanu}
+\date{}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\clubpenalty=3000
+\widowpenalty=3000
+\begin{document}
+\renewcommand{\dgmeleading}{12.15pt}\normalsize
+\pagestyle{folio}
+\raggedbottom
+\pdfbookmark[1]{Donor-guided margin editing}{title}
+\noindent\rule{\linewidth}{.65pt}\par
+\begin{center}
+{\fontsize{21}{25}\selectfont\scshape Donor-guided margin editing\par}
+\vspace{5pt}{\large\bfseries Sergiu Alexandru B\^{\i}sceanu\par}
+\vspace{2pt}{\small\href{https://cloudbase.it/about-2/}{Cloudbase Solutions}\par}
+{\small\href{mailto:sbisceanu@cloudbasesolutions.com}{\textcolor[HTML]{991F37}{sbisceanu@cloudbasesolutions.com}}\par}
+\vspace{8pt}
+\begin{minipage}{.84\linewidth}
+{\centering\normalsize\scshape Abstract\par}\vspace{4pt}
+\fontsize{9.5}{11.6}\selectfont\normalfont
+\noindent
+Donor-guided margin editing (DGME) uses one language model to select examples or token positions for a low-rank edit to another. For two answer tokens, we derive the minimum-norm edit that shifts their score difference by a prescribed linear function before normalization. For code, we extract directions from a margin gradient and fit their coefficients by convex optimization. On 128 private Python functions, rank-16 DGME on Qwen3.6-35B-A3B passed 343 of 384 evaluations across three training draws at 2,048 tokens (89.3\%). Rank-16 attention LoRA passed 239 (62.2\%) and led at 256 tokens. The unedited model passed 115 of 128 functions (89.8\%). On 48 LeetCode problems at 2,048 tokens, DGME passed 83 of 144 evaluations and LoRA at the same matrix passed 72. After loading and token selection, mean fit times were 8.7 and 64.7 seconds, respectively. On the same problems with a routed 30B model and fresh training draws, DGME passed 76, attention LoRA 54 and same-site LoRA 81.
+\end{minipage}
+\end{center}
+\begin{center}
+\begin{minipage}{.98\linewidth}\raggedleft\small
+\textit{\textquotedblleft\ldots\ a previously bound or latent knowledge is thereby set free.\textquotedblright}\par
+{\footnotesize ---Arthur Schopenhauer, \href{https://www.gutenberg.org/cache/epub/40097/pg40097-images.html\#page293}{\emph{The World as Will and Idea}, II, ch.~10, p.~293}, trans.\ R.~B.~Haldane and J.~Kemp.}
+\end{minipage}
+\end{center}
+
+
+\section{Editing one language model with another}
+What does one language model contribute to the training of another? In DGME the \emph{donor LLM} selects labeled questions or marks the tokens it finds difficult to predict in a reference program. The answers come from the training set. The \emph{grafted LLM} supplies its own activations and output weights. A fitting algorithm turns these into a change to one weight matrix. This is offline supervised learning. Once fitted, the model answers on its own. We call its original checkpoint the \emph{parent}.
+
+The quantity we want to change is a token's \emph{margin}, its score before softmax minus a rival's score. Consider a rank-one update $uw^\top$ to a matrix with input $x$. It adds $u(w^\top x)$ to the hidden state. The \emph{writer} $u$ sets the direction of the change. The \emph{reader} $w$ determines the size and sign of the change for each input. One direction suffices for a fixed pair of tokens. In code, the competing tokens change from one position to the next.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{0pt}
+\noindent\rule{\linewidth}{.4pt}\par\vspace{4pt}
+\begin{tikzpicture}[x=.01\linewidth,y=1cm,font=\small,inner sep=0pt,
+  prose/.style={anchor=north west,align=left,text width=.29\linewidth},
+  follow/.style={->,>=stealth,line width=.55pt}]
+  \path[use as bounding box] (0,.26) rectangle (100,4.76);
+  \foreach \x/\head in {0/Donor selects,35/Fit on the grafted model,70/Edited model answers}{
+    \node[anchor=west,font=\small\bfseries] at (\x,4.58) {\head};
+    \draw[black!45,line width=.36pt] (\x,4.31) -- +(29,0);
+  }
+  \node[anchor=west,font=\footnotesize\scshape] at (0,4.03) {Binary DGME};
+  \foreach \x/\i/\v in {2.7/1/A,10.2/2/B,17.7/3/B,25.2/4/A}{
+    \node at (\x,3.54) {$q_{\i}$};
+    \node at (\x,3.12) {$\v$};
+  }
+  \foreach \x in {10.2,25.2}{\draw[line width=1.05pt] (\x-2.0,2.88) -- (\x+2.0,2.88);}
+  \draw[follow] (30.4,3.41) -- (33.0,3.41);
+  \node[prose] at (35,3.94) {The output rows for $A$ and $B$ give one direction. Fit its reader.};
+  \draw[follow] (65.4,3.41) -- (68.0,3.41);
+  \node[anchor=west,font=\footnotesize] at (70,4.03) {Example margin $z_A-z_B$};
+  \draw[black!55,line width=.45pt] (70,3.16) -- (99,3.16);
+  \draw[black!55] (84.5,3.07) -- (84.5,3.25);
+  \draw[follow] (76.9,3.38) -- (92.0,3.38);
+  \draw[fill=white,line width=.65pt] (76.9,3.16) circle (1.7pt);
+  \fill (92,3.16) circle (1.7pt);
+  \node[anchor=south,font=\footnotesize] at (76.9,3.48) {before};
+  \node[anchor=south,font=\footnotesize] at (92,3.48) {after};
+  \node[anchor=north west,font=\footnotesize] at (70,3.0) {$B$ wins};
+  \node[anchor=north,font=\footnotesize] at (84.5,3.0) {$0$};
+  \node[anchor=north east,font=\footnotesize] at (99,3.0) {$A$ wins};
+  \foreach \x in {0,35,70}{\draw[black!30,line width=.30pt] (\x,2.53) -- +(29,0);}
+  \node[anchor=west,font=\footnotesize\scshape] at (0,2.24) {Code DGME};
+  \foreach \x/\i in {3/1,10.5/2,18/3}{
+    \draw[black!50,line width=.4pt] (\x-2.35,1.42) rectangle (\x+2.35,1.93);
+    \node at (\x,1.68) {$t_{\i}$};
+  }
+  \node at (25.5,1.68) {$\ldots$};
+  \foreach \x in {10.5,18}{\draw[line width=1.05pt] (\x-2.35,1.30) -- (\x+2.35,1.30);}
+  \node[anchor=north west,font=\footnotesize] at (0,1.12) {Tokens in a reference program};
+  \draw[follow] (30.4,1.64) -- (33.0,1.64);
+  \node[prose] at (35,2.20) {Find the leading directions of the margin gradient. Fit their readers jointly.};
+  \draw[follow] (65.4,1.64) -- (68.0,1.64);
+  \node[prose] at (70,2.20) {Generate a program for a new task. Check it on held-out inputs.};
+\end{tikzpicture}\par
+\refstepcounter{figure}\label{fig:pipeline}
+{\small\textbf{Figure \thefigure.} Underlines mark the questions or code positions selected by the donor. At each marked code position, the grafted model compares the reference token with its strongest alternative. Both procedures edit the same output projection in the 35B model.}\par\vspace{3pt}
+\noindent\rule{\linewidth}{.4pt}
+\end{minipage}\par\medskip
+
+\paragraph{Relation to earlier methods} DGME draws on small-model data selection~\dgmeCite{\citep{s2l}} and direct weight editing by an LLM~\dgmeCite{\citep{wsp}}. ROME writes a rank-one change to a feed-forward matrix~\dgmeCite{\citep{rome}}. MEND learns a transformation of edit gradients~\dgmeCite{\citep{mend}}. Low-rank adaptation (LoRA) trains both factors~\dgmeCite{\citep{lora}}, and LoRA-GA initializes them to approximate the first full-weight gradient step~\dgmeCite{\citep{loraga}}. LoReFT learns a low-rank intervention on hidden states~\dgmeCite{\citep{reft}}.
+\section{The DGME update}\label{sec:method}
+\paragraph{Why the last matrix?} At a fixed prefix, changing the output projection of the final feed-forward block leaves its inputs and routing weights fixed. Only normalization and token scoring follow. This lets us calculate exactly how a proposed edit changes a pair of scores. On Qwen3.6-35B-A3B the final shared expert maps 512 features to 2,048 hidden coordinates. With input features $h$ and gate $g$, a projection change $\Delta W$ shifts the hidden state by $\Delta W x$, where $x=gh$. For a dense block $x=h$. In the routed 30B model we apply one update to all final experts. Then $x$ is the routing-weighted sum of their inputs.\footnote{On Pythia-70M we ranked six candidate matrices by the product of matrix and margin-gradient Frobenius norms. Both the full gradient and its rank-16 truncation selected the penultimate projection on both draws. That site gave the highest mean next-token accuracy. The final projection gave the lowest mean log loss, the primary endpoint.}
+
+\paragraph{What the donor selects} For the successive binary edits, a Qwen3.5-2B donor scores 80 labeled questions per task. We compare four orderings that alternate classes. Three use donor features to approximate each class mean, explain the remaining feature variation, or predict the class label and its residual from the scaled donor margin. The fourth orders each class by hashed identifier. For each ordering we fit ridge models to the first 4, 16, 32 and 64 examples, testing target margins $M\in\{2,6,12\}$ and ridge multipliers $\lambda\in\{.003,.03,.3\}$. At each size, we choose the settings with the most correct answers on 32 development questions. We sum these counts across sizes to choose the ordering. Lower cross-entropy breaks ties at both steps.
+For code, a Pythia-70M donor scores each reference token against its strongest alternative. In each quarter of the donor's token sequence we select the half with the smallest margins, rounding up. We transfer their character spans to the grafted tokenizer, keep overlapping tokens and include the end token. In the 64-program LeetCode fits we omit the first position when plain and fenced versions both pass the training checks but start with different tokens.
+
+\paragraph{Two answer tokens} We first fit the desired change in the margin, then find the smallest matrix that produces it. At a fixed prefix, let $v\in\mathbb R^n$ be the final hidden state before normalization, $s=\sqrt{\epsilon+\frac{1}{n}\|v\|^2}$ its RMS denominator, and $a=\frac{x}{s}$ the scaled projection input. Let $e_j$ be the output-head vector for token $j$. Multiplying its coordinates by the learned normalization gain $\gamma$ gives $q_j=e_j\odot\gamma$. For answer tokens $A,B$ and a bias-free head, the logit difference is $m=z_A-z_B=\frac{d^\top v}{s}$, with $d=q_A-q_B$. Let $y_i=+1$ when $A$ is correct and $-1$ when $B$ is correct. We keep the parent denominators fixed during fitting. On the selected questions $S$, the reader minimizes the squared shortfall below a target margin $M>0$, with a penalty on its length.
+\begin{equation}\label{fit}
+ w=\arg\min_t\ \frac{1}{2}\sum_{i\in S}
+ [M-y_i(m_i+a_i^\top t)]_+^2+\frac{\rho}{2}\|t\|^2,
+ \qquad \rho=\frac{\lambda}{|S|}\sum_{i\in S}\|a_i\|^2 .
+\end{equation}
+Here $[b]_+=\max(b,0)$. At the optimum, $\rho w$ is the sum of the signed inputs $y_i a_i$ weighted by their remaining shortfalls. A training question therefore contributes to the correction on a new question through the inner product of their scaled inputs.
+
+To add $w^\top x$ to the numerator $d^\top v$ for every input $x$, the weight change must satisfy $d^\top\Delta W=w^\top$. For $d\ne0$, its unique minimum-Frobenius-norm solution is
+\begin{equation}\label{write}
+ \Delta W=\frac{d w^\top}{\|d\|^2}.
+\end{equation}
+Every other solution adds a nonzero matrix with columns perpendicular to $d$. By Pythagoras this increases the squared norm. The edit also changes the normalization denominator. If its new value is $s'$, the new logit difference in exact arithmetic is
+\begin{equation}\label{nativegap}
+ m'=\frac{s}{s'}(m+a^\top w).
+\end{equation}
+The factor $\frac{s}{s'}$ is positive, so normalization preserves the predicted order of $A$ and $B$. A third token can still outrank both. We score the model after merging and rounding the edit.\footnote{For LayerNorm, center $v$ and $d$ and compute $s$ from the centered state. If normalization adds an offset $\beta$, Eq.~\eqref{nativegap} holds after subtracting $(e_A-e_B)^\top\beta$ from both gaps.}
+
+\paragraph{Generating code} At position $i$, let $m_i$ be the parent margin of the reference token over its strongest rival and $d_i$ the difference of their gain-weighted output vectors. With that rival and the denominator $s_i$ fixed, a trial edit $B$ gives margin $m_i+d_i^\top B a_i$. We weight each of the $n_g$ marked positions in program $g$ by $p_i=\frac{1}{n_g}$, giving every program equal weight. The loss is $\frac{1}{2}\sum_i p_i[M-m_i-d_i^\top B a_i]_+^2$. Its negative gradient at $B=0$ is
+\[
+ G=\sum_i p_i[M-m_i]_+\,d_i a_i^\top .
+\]
+Each margin below $M$ contributes an input and a direction, weighted by the shortfall. Which $r$ directions give the steepest initial decrease? The rate of decrease along $H$ is $\langle G,H\rangle_F$. Fix a writer subspace with orthogonal projector $P$. For a unit step $PH=H$, $\|H\|_F=1$, we have $\langle G,H\rangle_F=\langle PG,H\rangle_F\leq\|PG\|_F$. Equality holds for $H=\frac{PG}{\|PG\|_F}$ when $PG\ne0$. The leading $r$ left singular vectors of $G$ maximize $\|PG\|_F$ over subspaces of dimension at most $r$, giving $\sqrt{\sum_{j=1}^r\sigma_j(G)^2}$~\dgmeCite{\citep{ey}}. We collect these vectors in $U_r$, keeping $k=\min(r,\operatorname{rank}G)$ directions to numerical precision. With these writers fixed, the fitted reader and the update are
+\begin{equation}\label{rankfit}
+ C_\star=\arg\min_C\ \frac{1}{2}\sum_i p_i[M-m_i-d_i^\top U_r C a_i]_+^2
+ +\frac{\rho}{2}\|C\|_F^2,\qquad W\leftarrow W+\eta U_r C_\star .
+\end{equation}
+The penalty gives a unique reader and a way to check the fit. If $L$ denotes the objective in~\eqref{rankfit}, $\rho$-strong convexity gives $L(C)-L(C_\star)\leq\frac{\|\nabla L(C)\|_F^2}{2\rho}$. The fitter checks this bound before rounding the factors. It certifies the reader fit for fixed writers and reference prefixes. If $G=0$, convexity makes the zero edit optimal. For $G\ne0$ we use $M=2$, $\eta=\frac{1}{2}$ and a common $\rho$ across ranks, $0.03$ times the $p_i$-weighted mean of $\|(d_i^\top u_1)a_i\|^2$ for the leading writer $u_1$. At inference, each new prefix gives an input $x$ and hence a shift $\eta U_r C_\star x$ (Figure~\ref{fig:rank}). For $K$ fixed answer tokens, their pairwise contrasts span at most $K-1$ dimensions. Projecting the writers onto that span leaves every pairwise margin numerator unchanged. The set of rivals encountered in code can be much larger.
+\begin{figure}[!htbp]
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{0pt}
+\noindent\rule{\linewidth}{.4pt}\par\vspace{4pt}
+\begin{tikzpicture}[x=.01\linewidth,y=1cm,inner sep=0pt,font=\small]
+  \path[use as bounding box] (0,-.05) rectangle (100,5.91);
+  \node[anchor=west,font=\bfseries] at (0,5.63) {One matrix edit, up to $r$ directions};
+  \node at (12.5,5.11) {$x\in\mathbb R^{512}$};
+  \node at (48.5,5.11) {$Cx\in\mathbb R^{k}$};
+  \node at (86,5.11) {$\eta U_r Cx\in\mathbb R^{2048}$};
+  \draw[->,>=stealth,line width=.6pt] (23,5.11)--(35.5,5.11);
+  \draw[->,>=stealth,line width=.6pt] (61.5,5.11)--(73.5,5.11);
+  \node[font=\footnotesize] at (12.5,4.71) {Matrix input};
+  \node[font=\footnotesize] at (48.5,4.71) {Coefficients for this input};
+  \node[font=\footnotesize] at (86,4.71) {Shift in the hidden state};
+  \draw[black!38,line width=.35pt] (0,4.37)--(100,4.37);
+  \node[anchor=west,font=\bfseries] at (0,4.02) {Singular values of the fitted weight change};
+  \node[anchor=east,font=\footnotesize] at (100,4.02) {128 reference programs};
+  \node[anchor=west,font=\footnotesize] at (0,3.55) {Singular value};
+  \foreach \v/\tick in {0/0,.25/0.25,.5/0.50,.75/0.75,1/1.00}{
+    \draw[black!19,line width=.35pt] (8,{.84+2.35*\v}) -- (78,{.84+2.35*\v});
+    \node[anchor=east,font=\footnotesize] at (6,{.84+2.35*\v}) {\tick};
+  }
+  \foreach \i in {1,4,8,12,16}{
+    \draw[black!55,line width=.4pt] ({9.5+4.4*(\i-1)},.84) -- +(0,-.10);
+    \node[anchor=north,font=\footnotesize] at ({9.5+4.4*(\i-1)},.66) {\i};
+  }
+  \node[font=\footnotesize] at (43,.13) {Singular value index};
+  \draw[black,line width=.7pt] (9.5000,1.5788) -- (13.9000,1.5655) -- (18.3000,1.5395) -- (22.7000,1.4403) -- (27.1000,1.4279) -- (31.5000,1.3557) -- (35.9000,1.3372) -- (40.3000,1.2871) -- (44.7000,1.2555) -- (49.1000,1.2514) -- (53.5000,1.2207) -- (57.9000,1.2014) -- (62.3000,1.1910) -- (66.7000,1.1523) -- (71.1000,1.1392) -- (75.5000,1.0164);
+  \fill (9.5000,1.5788) circle (1.65pt);
+  \fill (13.9000,1.5655) circle (1.65pt);
+  \fill (18.3000,1.5395) circle (1.65pt);
+  \fill (22.7000,1.4403) circle (1.65pt);
+  \fill (27.1000,1.4279) circle (1.65pt);
+  \fill (31.5000,1.3557) circle (1.65pt);
+  \fill (35.9000,1.3372) circle (1.65pt);
+  \fill (40.3000,1.2871) circle (1.65pt);
+  \fill (44.7000,1.2555) circle (1.65pt);
+  \fill (49.1000,1.2514) circle (1.65pt);
+  \fill (53.5000,1.2207) circle (1.65pt);
+  \fill (57.9000,1.2014) circle (1.65pt);
+  \fill (62.3000,1.1910) circle (1.65pt);
+  \fill (66.7000,1.1523) circle (1.65pt);
+  \fill (71.1000,1.1392) circle (1.65pt);
+  \fill (75.5000,1.0164) circle (1.65pt);
+  \draw[black!65,dashed,line width=.6pt] (9.5000,1.8487) -- (13.9000,1.7264) -- (18.3000,1.6460) -- (22.7000,1.5697) -- (27.1000,1.4950) -- (31.5000,1.4283) -- (35.9000,1.3850) -- (40.3000,1.2366);
+  \draw[fill=white,black!75,line width=.6pt] (9.5000,1.8487) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \draw[fill=white,black!75,line width=.6pt] (13.9000,1.7264) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \draw[fill=white,black!75,line width=.6pt] (18.3000,1.6460) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \draw[fill=white,black!75,line width=.6pt] (22.7000,1.5697) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \draw[fill=white,black!75,line width=.6pt] (27.1000,1.4950) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \draw[fill=white,black!75,line width=.6pt] (31.5000,1.4283) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \draw[fill=white,black!75,line width=.6pt] (35.9000,1.3850) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \draw[fill=white,black!75,line width=.6pt] (40.3000,1.2366) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \fill (9.5000,2.9673) +(0,2.7pt) -- +(2.7pt,0) -- +(0,-2.7pt) -- +(-2.7pt,0) -- cycle;
+  \fill (81.5,3.03) +(0,2.7pt) -- +(2.7pt,0) -- +(0,-2.7pt) -- +(-2.7pt,0) -- cycle;
+  \node[anchor=west] at (84,3.03) {Rank 1};
+  \draw[fill=white,black!75,line width=.6pt] (81.5,2.48) +(-1.6pt,-1.6pt) rectangle +(1.6pt,1.6pt);
+  \node[anchor=west] at (84,2.48) {Rank 8};
+  \fill (81.5,1.93) circle (1.65pt);
+  \node[anchor=west] at (84,1.93) {Rank 16};
+\end{tikzpicture}\par\smallskip\refstepcounter{figure}\label{fig:rank}
+{\small\textbf{Figure \thefigure.} At rank one, every shift lies on the same line. At higher ranks $C=C_\star$ gives one coefficient per direction. The plot shows three edits to the same 35B shared expert at half strength, before rounding. A singular value gives the shift length for a unit input along the corresponding right singular vector.}\par\vspace{3pt}\noindent\rule{\linewidth}{.4pt}
+\end{minipage}\par\smallskip
+\end{figure}
+
+\paragraph{What same-site LoRA controls} At rank 16 the 35B shared expert needs $2{,}048\times16$ writer and $16\times512$ reader entries. DGME derives the writers from $G$ and fits the 8,192 reader entries. Same-site LoRA fits both factors by cross-entropy and can represent any DGME edit at this site and rank~\dgmeCite{\citep{lora}}. Attention LoRA fits query and value projections in ten layers, storing 50 times as many entries (2,048,000 versus 40,960). On the 24 private functions both LoRA controls used two epochs of AdamW at $2\times10^{-4}$ with equal weight per program.
+\section{Python programs scored by execution}\label{sec:code}
+We counted the end token as one decoding step. Programs that passed every test earned credit even at the limit. Our private test set comprised 128 functions, split evenly across strings and sequences, arithmetic boundaries, collection ordering and stateful iteration. Two implementations agreed on the expected output for all 42 inputs per function. We withheld private and supplementary tests. Each public Mostly Basic Python Problems (MBPP) prompt showed one published assertion. MBPP and \href{https://huggingface.co/datasets/newfacade/LeetCodeDataset/tree/215604aeed660029df7de2fea5a4d7b6ed476a08}{LeetCodeDataset} problems~\dgmeCite{\citep{mbpp,leetcode}} may have appeared in pretraining. We merged the 35B edits into BF16 weights and decoded greedily, one answer at a time, on one of two 96\,GB RTX PRO 6000 Blackwell GPUs at Cloudbase Solutions.
+
+\paragraph{DGME and attention LoRA} On the private functions, attention LoRA led by 26.6 percentage points at 256 tokens and DGME led by 27.1 at 2,048 (Table~\ref{tab:code-budget} and Figure~\ref{fig:budget}). At 256 tokens, 248 of DGME's 254 failing answers reached the cap. Of these, 245 had an unclosed code fence. Appending a closing fence recovered four passes. Of the 128 evaluations that only LoRA passed, DGME hit the cap on 124 and passed 110 of those at 2,048. At the higher cap, 122 evaluations passed only with DGME and 18 only with LoRA. Against the unedited model, DGME gained 20 passes and lost 22 ($-0.52$ percentage points, paired 95\% interval $[-5.47,4.43]$).
+
+\begin{tabblock}
+\tabcaption{tab:code-budget}{Rank-16 coding accuracy as the token budget increases}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Token limit & Unedited, of 128 & DGME, of 384 & Attention LoRA, of 384 & DGME gain, pp\\\midrule
+256     & 48  & 130 & \textbf{232} & $-26.6\ [-34.1,-19.0]$\\
+512     & 101 & \textbf{305} & 237 & $+17.7\ [10.4,25.0]$\\
+1,024   & 111 & \textbf{334} & 239 & $+24.7\ [17.7,31.8]$\\
+2,048   & 115 & \textbf{343} & 239 & $+27.1\ [20.1,34.1]$\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Bold marks the best fitted result at the precision shown, including ties. The parent answered each function once. Both methods used the same three overlapping draws of 64 programs. The last column gives DGME minus attention LoRA in percentage points. For the paired 95\% intervals, we drew 20,000 bootstrap samples of functions within domain, keeping all answers to each function together and the three fits fixed.}
+\end{tabblock}
+
+\paragraph{Holding the matrix fixed} On 48 LeetCode problems, DGME led same-site LoRA on each of three training draws. Both passed 45 Easy evaluations. DGME led 25 to 19 on Medium and 13 to 8 on Hard (Tables~\ref{tab:code-site} and~\ref{tab:rival-splits}). Fifteen evaluations passed only with DGME and four only with LoRA, a difference of 7.64 percentage points (descriptive paired 95\% interval $[2.08,13.19]$, resampling problems within difficulty and keeping draws together).
+
+\begin{tabblock}
+\tabcaption{tab:code-site}{Programs passing all tests at the same matrix and rank 16}
+\begin{center}\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Test panel & Token limit & Evaluations & DGME & Rival-update DGME & Same-site LoRA\\\midrule
+48 LeetCode problems & 2,048 & 144 & \textbf{83} & 78 & 72\\
+24 LeetCode contest tasks & 4,096 & 48 & 13 & 14 & \textbf{18}\\
+24 private functions & 2,048 & 72 & 62 & 62 & \textbf{64}\\
+16 private functions & 2,048 & 48 & 41 & \textbf{42} & 39\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Each evaluation pairs a problem with one fit. The three LeetCode training draws shared 26--36 of their 64 MBPP programs pairwise. Test problems required integer or Boolean returns. From 5,103 cases we removed 122 visible examples, 151 duplicates and 514 inputs outside the stated contracts. On the 4,316 remaining cases, each reference solution passed its suite and each deliberately incorrect solution failed. Private functions in this table had 96 hidden tests each. The private pilot selected the LoRA multiplier of 1.125 on four development functions. We reused it on LeetCode.}
+\end{tabblock}
+
+On the 24 contest problems, raising the cap from 2,048 to 4,096 lifted the parent from seven passes to eleven. The pass counts for DGME and the two rank-16 LoRA controls held steady. On 24 private functions, donor selection beat count-matched random selection 56 to 51 at 512 tokens and trailed 62 to 63 at 2,048 (Table~\ref{tab:external}).
+
+On the 48 LeetCode problems, ordinary DGME, rival-update DGME and same-site LoRA took 8.7, 25.9 and 64.7 seconds per fit after loading and token selection. All three decoded at about 16.6 tokens per second. Mean times per answer were 50.4, 51.4 and 53.9 seconds, respectively. Ordinary DGME also passed 16 more evaluations than single-site LoReFT at 512 tokens and 40 more at 2,048 (Table~\ref{tab:loreft}). The 35B comparison on these problems covered edited models only.
+
+\paragraph{Replication on a routed mixture of experts} We kept the 48 LeetCode problems and drew three fresh sets of 64 MBPP programs. On Qwen3-30B-A3B-Instruct-2507, the single-site methods share one update across the 128 final experts. Attention LoRA trains query and value projections in all 48 layers. At 2,048 tokens DGME gained 24 passes and lost two against attention LoRA. Same-site LoRA led DGME by five passes and matched the parent's 56.25\% pass rate. Both single-site methods averaged 6.1 seconds per fit, compared with 57.1 for attention LoRA (Table~\ref{tab:routed-code}).
+
+\begin{tabblock}
+\tabcaption{tab:code-ranks}{DGME and attention LoRA at ranks eight and sixteen}
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Test panel & Token limit & Unedited & DGME 8 & LoRA 8 & DGME 16 & LoRA 16\\\midrule
+64 public MBPP functions & 1,024 & 56/64 & 50/64 & 48/64 & \textbf{52/64} & 47/64\\
+32 private functions & 1,024 & 28/32 & 80/96 & 57/96 & \textbf{89/96} & 58/96\\
+24 sequence functions & 2,048 & 23/24 & \textbf{47/48} & 24/48 & 46/48 & 32/48\\
+96 short integer functions & 512 & 59/96 & 34/96 & \textbf{46/96} & 41/96 & 37/96\\
+96 fresh integer functions & 512 & 65/96 & 46/96 & 40/96 & \textbf{50/96} & 46/96\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{MBPP used the published assertions and 24 further inputs per function~\dgmeCite{\citep{mbpp,evalplus}}. The 32 private functions are a hash-selected subset of Table~\ref{tab:code-budget}. The sequence panel used two draws and 2,287 hidden tests. Rank eight was exploratory. Each integer function was tested on all $33^2$ pairs from $\{-16,\ldots,16\}^2$. Appendix~\ref{app:coding} gives scores by draw and budget.}
+\end{tabblock}
+\paragraph{Does the advantage hold at rank eight?} On 16 functions at 512 tokens, DGME and attention LoRA tied at both ranks. At 2,048, DGME solved every function LoRA solved, plus five at rank 8 and three at rank 16 (Table~\ref{tab:ranks}). On 24 fresh sequence functions, the parent solved 22, DGME~16 solved 21 and LoRA~16 solved 10. All eleven DGME--LoRA disagreements favored DGME (Table~\ref{tab:fresh-sequence}). The parent led both integer panels in Table~\ref{tab:code-ranks}. Predicting a reference more accurately can still yield worse programs. Attention LoRA~16 reduced log loss on all 59 public references, yet its own code passed 50 functions at 2,048 tokens to the parent's 56. On HumanEval+ at 256 tokens, DGME~1 averaged 60.16\% across three draws against the parent's 59.76\% (paired 95\% interval for the gain $[-2.24,3.25]$ points).
+\begin{figure}[!htbp]\noindent\begin{minipage}{\linewidth}
+\noindent\rule{\linewidth}{.4pt}\par\smallskip\centering
+\begin{tikzpicture}[x=.01\linewidth,y=1.075cm,font=\footnotesize,inner sep=0pt]
+\useasboundingbox (0,0) rectangle (100,5.17);
+\node[anchor=west,font=\small\bfseries] at (0,4.92) {Pass-rate advantage by budget};
+\node[anchor=west,font=\small\bfseries] at (53.5,4.92) {Cumulative count of passing programs};
+\node[anchor=west] at (0,4.46) {128 private functions, three rank-16 fits per method};
+\node[anchor=west,font=\scriptsize] at (0,4.01) {Token cap};
+\node[anchor=west] at (53.5,4.46) {64 public MBPP functions};
+\draw[black!13,line width=.35pt] (11.0000,1.06)--(11.0000,3.92);
+\node[anchor=north,font=\scriptsize] at (11.0000,.91) {$-40$};
+\draw[black!13,line width=.35pt] (20.0000,1.06)--(20.0000,3.92);
+\node[anchor=north,font=\scriptsize] at (20.0000,.91) {$-20$};
+\draw[black!55,line width=.5pt] (29.0000,1.06)--(29.0000,3.92);
+\node[anchor=north,font=\scriptsize] at (29.0000,.91) {$0$};
+\draw[black!13,line width=.35pt] (38.0000,1.06)--(38.0000,3.92);
+\node[anchor=north,font=\scriptsize] at (38.0000,.91) {$+20$};
+\draw[black!13,line width=.35pt] (47.0000,1.06)--(47.0000,3.92);
+\node[anchor=north,font=\scriptsize] at (47.0000,.91) {$+40$};
+\node[anchor=west] at (0,3.5700) {256};
+\draw[black,line width=.9pt] (13.6484,3.5700)--(20.4453,3.5700);
+\draw[black,line width=.65pt] (13.6484,3.4980)--(13.6484,3.6420);
+\draw[black,line width=.65pt] (20.4453,3.4980)--(20.4453,3.6420);
+\fill (17.0469,3.5700) circle (2.05pt);
+\node[anchor=west] at (0,2.8800) {512};
+\draw[black,line width=.9pt] (33.6875,2.8800)--(40.2500,2.8800);
+\draw[black,line width=.65pt] (33.6875,2.8080)--(33.6875,2.9520);
+\draw[black,line width=.65pt] (40.2500,2.8080)--(40.2500,2.9520);
+\fill (36.9688,2.8800) circle (2.05pt);
+\node[anchor=west] at (0,2.1900) {1,024};
+\draw[black,line width=.9pt] (36.9688,2.1900)--(43.2969,2.1900);
+\draw[black,line width=.65pt] (36.9688,2.1180)--(36.9688,2.2620);
+\draw[black,line width=.65pt] (43.2969,2.1180)--(43.2969,2.2620);
+\fill (40.1328,2.1900) circle (2.05pt);
+\node[anchor=west] at (0,1.5000) {2,048};
+\draw[black,line width=.9pt] (38.0234,1.5000)--(44.3516,1.5000);
+\draw[black,line width=.65pt] (38.0234,1.4280)--(38.0234,1.5720);
+\draw[black,line width=.65pt] (44.3516,1.4280)--(44.3516,1.5720);
+\fill (41.1875,1.5000) circle (2.05pt);
+\draw[black!55,line width=.45pt] (11,1.06)--(47,1.06);
+\node at (28.3,.23) {DGME minus attention LoRA, percentage points};
+\draw[black!15,line width=.35pt] (58.6000,1.0600)--(98.2000,1.0600);
+\node[anchor=east,font=\scriptsize] at (57.8000,1.0600) {0};
+\draw[black!15,line width=.35pt] (58.6000,1.6800)--(98.2000,1.6800);
+\node[anchor=east,font=\scriptsize] at (57.8000,1.6800) {16};
+\draw[black!15,line width=.35pt] (58.6000,2.3000)--(98.2000,2.3000);
+\node[anchor=east,font=\scriptsize] at (57.8000,2.3000) {32};
+\draw[black!15,line width=.35pt] (58.6000,2.9200)--(98.2000,2.9200);
+\node[anchor=east,font=\scriptsize] at (57.8000,2.9200) {48};
+\draw[black!15,line width=.35pt] (58.6000,3.5400)--(98.2000,3.5400);
+\node[anchor=east,font=\scriptsize] at (57.8000,3.5400) {64};
+\draw[black!60,line width=.45pt] (58.6000,1.06)--(58.6000,0.980);
+\node[anchor=north,font=\scriptsize] at (58.6000,.91) {16};
+\draw[black!60,line width=.45pt] (64.2571,1.06)--(64.2571,0.980);
+\draw[black!60,line width=.45pt] (69.9143,1.06)--(69.9143,0.980);
+\node[anchor=north,font=\scriptsize] at (69.9143,.91) {64};
+\draw[black!60,line width=.45pt] (75.5714,1.06)--(75.5714,0.980);
+\draw[black!60,line width=.45pt] (81.2286,1.06)--(81.2286,0.980);
+\node[anchor=north,font=\scriptsize] at (81.2286,.91) {256};
+\draw[black!60,line width=.45pt] (86.8857,1.06)--(86.8857,0.980);
+\draw[black!60,line width=.45pt] (92.5429,1.06)--(92.5429,0.980);
+\node[anchor=north,font=\scriptsize] at (92.5429,.91) {1,024};
+\draw[black!60,line width=.45pt] (98.2000,1.06)--(98.2000,0.980);
+\node[anchor=north,font=\scriptsize] at (98.2000,.91) {2,048};
+\draw[black!50,line width=.45pt,densely dotted] (69.9143,1.0600)--(69.9143,3.5400);
+\draw[black,line width=.95pt] (58.6000,1.0600) -| (59.0948,1.1763) -| (59.5613,1.2538) -| (60.0026,1.2925) -| (60.8194,1.3313) -| (62.2424,1.3700) -| (62.5625,1.4087) -| (62.8705,1.4475) -| (63.1673,1.4863) -| (63.4537,1.5638) -| (64.7519,1.6025) -| (64.9885,1.6800) -| (65.2184,1.7963) -| (65.4421,1.8350) -| (65.8717,1.9125) -| (66.0783,1.9512) -| (66.2799,1.9900) -| (66.4765,2.0675) -| (67.3945,2.1063) -| (68.2196,2.1450) -| (68.3751,2.1837) -| (68.6774,2.2225) -| (68.8245,2.3000) -| (68.9689,2.3388) -| (69.2504,2.3775) -| (69.3876,2.4162) -| (70.5282,2.4550) -| (71.6328,2.4938) -| (72.8762,2.5325) -| (73.1380,2.6100) -| (73.2235,2.6487) -| (75.3123,2.6875) -| (77.4940,2.7650) -| (77.5442,2.8037) -| (78.0772,2.8425) -| (78.7088,2.8813) -| (80.1751,2.9200) -| (80.8032,2.9588) -| (81.6328,2.9975) -| (83.4722,3.0362) -| (89.5770,3.0750) -| (92.5429,3.0750);
+\draw[black!75,line width=.8pt,dash pattern=on 3.2pt off 1.6pt] (58.6000,1.0600) -| (59.0948,1.1763) -| (59.5613,1.2150) -| (60.0026,1.2538) -| (60.8194,1.2925) -| (62.2424,1.3313) -| (62.5625,1.3700) -| (62.8705,1.4087) -| (63.1673,1.4475) -| (63.4537,1.5250) -| (64.9885,1.5638) -| (65.2184,1.7188) -| (65.8717,1.7575) -| (66.4765,1.7963) -| (68.5276,1.8350) -| (68.8245,1.8738) -| (68.9689,1.9125) -| (70.6457,1.9512) -| (71.4235,1.9900) -| (71.8369,2.0675) -| (72.4201,2.1063) -| (72.5134,2.1450) -| (73.1380,2.1837) -| (73.7183,2.2225) -| (73.9549,2.2612) -| (75.0447,2.3388) -| (75.1124,2.3775) -| (75.4429,2.4162) -| (76.7563,2.4550) -| (76.9201,2.4938) -| (77.1335,2.5325) -| (77.4435,2.5713) -| (78.1240,2.6100) -| (78.3991,2.6487) -| (79.0072,2.6875) -| (79.2138,2.7263) -| (79.9545,2.7650) -| (80.1751,2.8037) -| (80.3899,2.8425) -| (81.0676,2.8813) -| (81.9599,2.9200) -| (83.2014,2.9588) -| (85.7043,2.9975) -| (85.7777,3.0362) -| (86.8857,3.0750) -| (87.7472,3.1138) -| (90.3528,3.1525) -| (91.3890,3.1913) -| (98.2000,3.1913);
+\draw[black!55,line width=1.05pt,dash pattern=on 1.15pt off 1.25pt] (58.6000,1.0600) -| (59.0948,1.1763) -| (59.5613,1.2150) -| (60.0026,1.2538) -| (60.8194,1.2925) -| (62.2424,1.3313) -| (62.5625,1.3700) -| (62.8705,1.4087) -| (63.1673,1.4475) -| (63.4537,1.4863) -| (64.9885,1.5250) -| (65.2184,1.6025) -| (71.8369,1.6800) -| (72.6056,1.7188) -| (72.6968,1.8350) -| (73.7979,1.9125) -| (73.9549,1.9512) -| (74.1089,2.0675) -| (74.1848,2.1063) -| (74.6973,2.1450) -| (74.9075,2.2225) -| (75.0447,2.2612) -| (75.1124,2.3000) -| (75.1796,2.3388) -| (75.9453,2.3775) -| (76.2443,2.4162) -| (76.9201,2.4550) -| (77.2381,2.5325) -| (78.0772,2.5713) -| (78.3991,2.6100) -| (78.6215,2.6487) -| (79.1729,2.6875) -| (79.6120,2.7263) -| (79.6508,2.7650) -| (80.4251,2.8037) -| (80.6335,2.8813) -| (82.5773,2.9200) -| (83.4964,2.9588) -| (83.8969,2.9975) -| (84.0563,3.0362) -| (85.2107,3.0750) -| (87.4105,3.1138) -| (87.7041,3.1525) -| (87.8753,3.1913) -| (91.2501,3.2300) -| (96.4808,3.2687) -| (98.2000,3.2687);
+\draw[black!55,line width=1.05pt,dash pattern=on 1.15pt off 1.25pt] (53.50,3.99)--(56.60,3.99);
+\node[anchor=west,font=\footnotesize] at (57.30,3.99) {Unedited};
+\draw[black!75,line width=.8pt,dash pattern=on 3.2pt off 1.6pt] (69.60,3.99)--(72.70,3.99);
+\node[anchor=west,font=\footnotesize] at (73.40,3.99) {DGME 1};
+\draw[black,line width=.95pt] (84.80,3.99)--(87.90,3.99);
+\node[anchor=west,font=\footnotesize] at (88.60,3.99) {DGME 16};
+\draw[black,fill=white,line width=.5pt] (69.9143,1.6025) circle (1.55pt);
+\draw[black,fill=black!55,line width=.5pt] (69.9143,1.9125) circle (1.55pt);
+\draw[black,fill=black,line width=.5pt] (69.9143,2.4162) circle (1.55pt);
+\node at (78.4,.23) {Tokens generated (each tick doubles)};
+\end{tikzpicture}\par\smallskip\refstepcounter{figure}\label{fig:budget}
+\raggedright{\small\textbf{Figure \thefigure.} Left, paired 95\% intervals across 128 private functions at the three fixed fits per method. Right, each step counts another public MBPP program that ended naturally and passed. At 64 tokens, 35 DGME~16, 22 DGME~1 and 14 unedited programs had finished correctly. The rank-16 run ended at 1,024 tokens.}\par\smallskip
+\noindent\rule{\linewidth}{.4pt}\end{minipage}\end{figure}
+\section{Binary decisions and transfer}
+\paragraph{Successive edits} Each model underwent two sequences of four rank-one edits. We restarted from the parent for each sequence and scored all four tasks after the last edit. In ordinary DGME, if $P$ projects onto the orthogonal complement of the earlier tasks' answer contrasts, the new writer is $\frac{Pd}{\|Pd\|^2}$ for $Pd\ne0$. At a fixed prefix the writer has unit response to $d$ and preserves all earlier margin numerators. The eight tasks covered spam detection, subjectivity, grammar, intent, inference and factual questions. Each edit used 32 examples. We scored 320 questions per task, choosing the first label on a tie. LoRA trained for eight epochs on the same balanced sample as the fixed hinge (Appendix~\ref{app:transfer}).
+
+\begin{tabblock}
+\tabcaption{tab:moe}{Correct choices after successive rank-one edits}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Correct choices, of 2,560 & Dense 27B & Shared-expert 35B & Routed-expert 30B\\\midrule
+Unedited & 2,122 & 1,808 & 1,859\\
+Fixed squared hinge & 2,252 & 2,086 & 2,174\\
+Same-site LoRA & \textbf{2,314} & 2,025 & 2,080\\
+DGME & 2,306 & \textbf{2,137} & 2,161\\
+Rival-update DGME & 2,308 & 2,133 & \textbf{2,176}\\\midrule
+DGME gain over LoRA, pp & $-0.31$ & $+4.38$ & $+3.16$\\
+Paired 95\% interval & $[-1.33,0.65]$ & $[2.85,5.91]$ & $[1.55,4.76]$\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Models are Arete-27B, Qwen3.6-35B-A3B and Qwen3-30B-A3B-Instruct-2507. Intervals resample source groups within task at the fitted weights. We chose the direct LoRA comparison after seeing the first four tasks.}
+\end{tabblock}
+Across eight binary tasks, ordinary DGME answered 112 more questions correctly than same-site LoRA on the shared-expert 35B and 81 more on the routed 30B. Same-site LoRA led by eight on Arete. On four additional Arete tasks in forward order, DGME scored 551/640 with 32 training examples per task and tuned LoRA scored 550/640 with all 80. DGME took 15.4 seconds and 3.63\,kJ for a cold four-edit run, compared with 24.7 seconds and 8.20\,kJ for LoRA (medians).
+
+\paragraph{What the donor contributes} ATLAS groups agent trajectories by strategy~\dgmeCite{\citep{atlas}}. For two-choice ARC-Challenge~\dgmeCite{\citep{arc}}, we grouped questions by the first occurrence of \emph{what}, \emph{which}, \emph{how} or \emph{why}, with a fifth group for the rest. On Qwen3-0.6B-Base, balancing these groups gave 79.04\% accuracy. Class-balanced random selection gave 77.80\% with the same budget of 32 questions and 16 fits per rule (Table~\ref{tab:selector-repair}).
+
+\paragraph{After expert pruning} We removed 32 of 256 routed experts in each of the 35B model's 40 layers. The router still selected eight experts per token. We fitted each repair on 16 questions per task. On the 128 development questions, the intact and pruned models each chose the correct label 122 times, yet both predicted two newlines as the first token every time. DGME preserved every choice of the pruned model and emitted the correct label as its first token on 30 questions. Distillation, alone or with the label objective, produced zero such first tokens. On 64 off-task prompts the mean divergence from the teacher rose from 0.249 nats after pruning to 0.325 after DGME (Table~\ref{tab:pruning}).
+
+\paragraph{Transfer from code} DGME~16 satisfied all instructions on 20 of 24 IFEval prompts (Figure~\ref{fig:transfer})~\dgmeCite{\citep{ifeval}}, including all 17 solved by the parent. On 192 NeuBAROCO conclusions~\dgmeCite{\citep{neubaroco}}, the parent and DGME each scored 177 when allowed 2,048 tokens for reasoning and a final label. Attention LoRA scored 171. With direct next-token choice in the same option order, the scores were 138, 142 and 144, respectively. On GSM-Symbolic arithmetic~\dgmeCite{\citep{gsmsymbolic}}, two DGME answers appended a unit to the correct number and failed the exact-answer check.
+\begin{figure}[!htbp]
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{0pt}
+\noindent\rule{\linewidth}{.4pt}\par\vspace{4pt}
+\begin{tikzpicture}[x=.01\linewidth,y=1cm,font=\footnotesize,inner sep=0pt]
+  \path[use as bounding box] (0,-.08) rectangle (100,3.56);
+  \node[anchor=west,font=\small\bfseries] at (0,3.31) {Transfer to tasks outside coding};
+  \node[anchor=west] at (0,2.77) {Evaluation unit};
+  \node at (28,2.77) {Total};
+  \node at (37.5,2.77) {Unedited};
+  \node at (48.5,2.77) {DGME};
+  \node at (61,2.77) {Attention LoRA};
+  \node at (85.5,2.77) {Gain over unedited, pp};
+  \draw[black!48,line width=.35pt] (0,2.52)--(100,2.52);
+  \foreach \x/\tick in {74.50/{-5},80.50/{0},86.50/{+5},92.50/{+10}}{
+    \draw[black!16,line width=.35pt] (\x,.67)--(\x,2.38);
+    \node[anchor=north] at (\x,.61) {$\tick$};
+  }
+  \draw[black!43,line width=.45pt] (80.50,.67)--(80.50,2.38);
+  \foreach \yy/\task/\tot/\orig/\dgm/\lora in {
+    2.11/{Instruction prompts}/24/17/20/17,
+    1.52/{Syllogism groups}/64/20/22/25,
+    .93/{Arithmetic answers}/48/44/42/44}{
+    \node[anchor=west] at (0,\yy) {\task};
+    \node at (28,\yy) {\tot};
+    \node at (37.5,\yy) {\orig};
+    \node at (48.5,\yy) {\dgm};
+    \node at (61,\yy) {\lora};
+    \draw[black!60,line width=.6pt] ({80.5+120*(\dgm-\orig)/\tot},\yy)--({80.5+120*(\lora-\orig)/\tot},\yy);
+    \fill ({80.5+120*(\dgm-\orig)/\tot},\yy) circle (2.05pt);
+    \draw[black,fill=white,line width=.65pt] ({80.5+120*(\lora-\orig)/\tot},\yy) circle (2.05pt);
+  }
+  \fill (37.5,.04) circle (2.05pt);
+  \node[anchor=west] at (39,.04) {DGME 16};
+  \draw[black,fill=white,line width=.65pt] (54,.04) circle (2.05pt);
+  \node[anchor=west] at (55.5,.04) {Attention LoRA 16};
+\end{tikzpicture}\par\smallskip
+\refstepcounter{figure}\label{fig:transfer}
+{\small\textbf{Figure \thefigure.} Dots show pass-rate differences from the parent in percentage points. We scored IFEval at a 1,024-token limit. For NeuBAROCO, we averaged each relation's log probability across six label orders. A group passed if the highest-scoring relation was correct for all three conclusions. We allowed 512 tokens for arithmetic and required an exact number.}\par\vspace{3pt}
+\noindent\rule{\linewidth}{.4pt}
+\end{minipage}\par\smallskip
+\end{figure}
+\section{Two extensions of DGME}\label{sec:variants}
+
+\paragraph{Rival-update DGME} Across three 35B fits, the ordinary edit $B_0$ changed the strongest rival at 26--32\% of marked reference positions. We take one step against the new rivals. On binary tasks we search the full vocabulary and still score the two labels. This step can alter earlier margin numerators. For an edited residual $v_i$ of width $n$, RMS denominator $s_i=\sqrt{\epsilon+\frac{1}{n}\|v_i\|^2}$ and refreshed contrast $d_i$, the margin $m_i=\frac{d_i^\top v_i}{s_i}$ has derivative
+\[
+ \nabla_{v_i}m_i=\frac{d_i}{s_i}-\frac{m_i v_i}{n s_i^2}.
+\]
+The second term accounts for normalization. The negative weight gradient of $\frac{1}{2}\sum_i p_i[M-m_i]_+^2$ is
+$G_*=\sum_i p_i[M-m_i]_+(\nabla_{v_i}m_i)x_i^\top$.
+For $G_*\ne0$, add $\alpha\|B_0\|_F\frac{G_*}{\|G_*\|_F}$ to $B_0$, keep the first $r$ singular components and cap the result at Frobenius norm $\|B_0\|_F$. This can rotate the writers. For $G_*=0$ we keep $B_0$. Both $\alpha=0$ and $\alpha=\frac{1}{8}$ passed all 12 development evaluations. The tie rule favored zero. Among positive steps, $\frac{1}{8}$ beat $\frac{1}{4}$ and passed 78 of 144 LeetCode evaluations to ordinary DGME's 83.
+
+\paragraph{QDGME on a four-bit checkpoint} We stored the 35B text projections, including expert weights, in four-bit NormalFloat (NF4). All methods reconstructed the same weights in BF16 at runtime. QDGME fits its usual margin objective at the shared-expert projection and stores the edit separately in FP32. Our same-site QLoRA control fits both low-rank factors by cross-entropy~\dgmeCite{\citep{qlora}}. LoftQ initializes these factors from the leading singular components of the quantization error before training~\dgmeCite{\citep{loftq}}.
+
+\begin{tabblock}
+\tabcaption{tab:fourbit-comparison}{Python programs passing all tests on the four-bit 35B}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Model or rank-16 edit & 512 tokens & 2,048 tokens & Recovery draws & Fit time, s\\\midrule
+NF4 parent & 6/8 & 7/8 & \multicolumn{2}{c}{Unedited}\\
+QDGME & 14/24 & \textbf{23/24} & \textbf{3/3} & \textbf{48.7}\\
+QDGME, rival update & 15/24 & 22/24 & 2/3 & 97.5\\
+Same-site QLoRA & \textbf{16/24} & 22/24 & \textbf{3/3} & 49.5\\
+LoftQ + same-site QLoRA & 15/24 & 22/24 & \textbf{3/3} & 49.5\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Eight functions, 96 tests per function and three training draws per edit. At 2,048 tokens the BF16 parent passed all eight functions, and quantization broke one. Recovery draws count how often an edit restored that function across the three fits. Fit times include activation capture and LoftQ initialization where used. Tables~\ref{tab:quant-coding} and~\ref{tab:quant-cost} give BF16 controls and gain per GiB.}
+\end{tabblock}
+For the same inference weights, disk usage fell from 70.21\,GB in BF16 to 20.42\,GB in NF4. Each adapter added 164,056 bytes. QDGME and both QLoRA controls recovered the lost function on every draw at 2,048 tokens. On functions the NF4 parent solved, QDGME lost one pass and each QLoRA control lost two. The one-pass lead amounts to 4.17 percentage points (paired 97.5\% interval $[-8.33,16.67]$). With the same storage cost, the gains over the NF4 parent were 0.438 and 0.219 percentage points per GiB, respectively.
+
+\section{What the constraints preserve}
+\paragraph{Changing the loss to a linear program} LP-DGME adapts the linear program of \dgmeCite{\citet{lp}}. Using DGME's writers, examples and dose, we minimized $\sum_i p_i[M-m_i-d_i^\top U_r C a_i]_+$ under the coefficient budget $\sum_{jk}|C_{jk}|\leq\sum_{jk}|(C_0)_{jk}|$, where $C_0$ is the ordinary reader. Within solver tolerance, we broke ties by minimizing $\sum_{jk}|C_{jk}|$. Concentrating this budget on fewer entries can increase the Frobenius norm. The two rank-eight LP edits had 5.52 and 6.66 times the ordinary norms. Across two draws on 32 private functions, LP-DGME passed 10 of 64 evaluations at 1,024 tokens and triggered the repeat detector on 51. After norm matching, LP-DGME passed 53 with no flagged repetitions. Ordinary DGME passed 54, also with no flagged repetitions (Table~\ref{tab:lp-output}).
+
+\paragraph{Preserving correct programs} With writers fixed, we penalized $\|U_r C a\|^2$ at 804 positions in 28 additional training programs the parent solved. We chose the largest penalty retaining at least 95\% of the training loss reduction at half dose, with rivals and denominators fixed. Mean squared movement on protected inputs fell by 76--87\% across three fits. At 2,048 tokens the protected reader passed 59/72 and ordinary DGME 62/72. All 13 protected-fit failures ended naturally. Same-site LoRA passed all 59 and five more. The protocol required a win over LoRA to open a further 12-function test.
+
+\paragraph{Checking before returning a program} We ran four new examples per function, disjoint from the hidden tests. If any failed, we used the parent's answer at the same cap. We fixed these choices before grading. At 512 tokens, rival-update DGME with fallback gained three passes over the parent. At 2,048, rival-update DGME and same-site LoRA with fallback matched every parent verdict (Table~\ref{tab:parent-checks}).
+
+\begin{tabblock}
+\tabcaption{tab:parent-checks}{Using four examples to decide when to call the unedited model}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+& \multicolumn{3}{c}{512 tokens per call} & \multicolumn{3}{c}{2,048 tokens per call}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Rank-16 edit & Edit alone & With fallback & Extra calls & Edit alone & With fallback & Extra calls\\\midrule
+Ordinary DGME & \textbf{56} & 62 & \textbf{15} & 62 & 65 & 9\\
+Rival-update DGME & 54 & \textbf{63} & 18 & 62 & \textbf{66} & 10\\
+Same-site LoRA & 53 & 62 & 19 & \textbf{64} & \textbf{66} & \textbf{8}\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Passes and extra calls per 72 evaluations (24 functions, three training draws). The unedited model alone passed 20 of 24 functions at 512 tokens and 22 at 2,048. The extra-call count assumes one parent call per fallback.}
+\end{tabblock}
+
+\paragraph{Preserving a spelling contrast} We can shift the truth margin equally for \texttt{true}/\texttt{false} and \texttt{True}/\texttt{False} at the same prefix before RMS normalization. Let $d$ be the lowercase truth contrast and let $P$ project perpendicular to both uppercase-minus-lowercase contrasts. If $Pd\ne0$, the minimum-norm writer with unit truth response and zero case response is $\frac{Pd}{\|Pd\|^2}$. On Qwen3-0.6B-Base, protecting the case of each of four ARC answer letters while fitting the answer contrasts gave 232 correct choices in 576 evaluations, compared with 230 for ordinary DGME. For the same change in training margins, the constraint reduced held-out KL divergence from the parent by 4.58\% (95\% interval $[3.63,5.57]\%$). On two new Boolean prompt templates, correct answers fell from 899 to 885 of 1,152.
+\section{When a longer answer helps}\label{sec:loopiness}
+A model that restarts a search can explore a new branch or revisit the same wrong one, as in star-graph planning~\dgmeCite{\citep{pathstar,pipis}}. A higher limit helps only while the model is still writing. At 2,048 tokens, rank-16 DGME lost 22 passes against the parent on the 35B private panel and 11 on the 30B LeetCode panel. All 33 answers ended naturally. We measure \emph{loopiness} by looking for at least three consecutive, identical copies of a block of 32 or more tokens, spanning at least 192 tokens in all. On the 24 contest problems, 45 of 216 answers reached 2,048 tokens. None of those 45 triggered the rule. Across 59 public and 69 private functions, rank-one DGME gained 36 passes from 256 to 2,048 tokens. Of these, 32 ended naturally without a flag. The remaining four programs passed before the model began repeating whitespace (Figure~\ref{fig:loop-direction}). Stopping at the first flag would have saved 31,137 of 80,127 tokens with identical grades. On 24 sequence functions across two draws, live detection stopped six answers early. Generation took 955.2 seconds versus 1,358.6 with ordinary decoding. Both passed the same 37 of 48 evaluations.
+\begin{figure}[!htbp]
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{0pt}
+\noindent\rule{\linewidth}{.4pt}\par\vspace{4pt}
+\begin{tikzpicture}[x=.01\linewidth,y=1cm,inner sep=0pt,font=\small]
+  \path[use as bounding box] (0,-.02) rectangle (100,4.22);
+  \node[anchor=west,font=\bfseries] at (0,3.99) {Passing code came before the repetition};
+  \node[anchor=west,font=\footnotesize] at (0,3.52) {Four rank-one DGME answers with a repeated whitespace tail};
+  \node[anchor=east,font=\footnotesize] at (82,3.02) {Code ready};
+  \node[anchor=east,font=\footnotesize] at (100,3.02) {Repeat flagged};
+  \fill[black!74] (0,2.96) rectangle (3.3,3.09);
+  \node[anchor=west,font=\footnotesize] at (4.4,3.02) {Output through code};
+  \fill[black!17] (29,2.96) rectangle (32.3,3.09);
+  \node[anchor=west,font=\footnotesize] at (33.4,3.02) {Spaces and newlines};
+  \fill[black!74] (1,2.503) rectangle (11.9814,2.637);
+  \fill[black!17] (11.9814,2.503) rectangle (66,2.637);
+  \draw[black,line width=.7pt] (18.2656,2.430) -- (18.2656,2.710);
+  \node[anchor=east,font=\footnotesize] at (82,2.570) {346};
+  \node[anchor=east,font=\footnotesize] at (100,2.570) {544};
+  \fill[black!74] (1,2.063) rectangle (16.5835,2.197);
+  \fill[black!17] (16.5835,2.063) rectangle (66,2.197);
+  \draw[black,line width=.7pt] (22.7407,1.990) -- (22.7407,2.270);
+  \node[anchor=east,font=\footnotesize] at (82,2.130) {491};
+  \node[anchor=east,font=\footnotesize] at (100,2.130) {685};
+  \fill[black!74] (1,1.623) rectangle (17.3770,1.757);
+  \fill[black!17] (17.3770,1.623) rectangle (66,1.757);
+  \draw[black,line width=.7pt] (23.5977,1.550) -- (23.5977,1.830);
+  \node[anchor=east,font=\footnotesize] at (82,1.690) {516};
+  \node[anchor=east,font=\footnotesize] at (100,1.690) {712};
+  \fill[black!74] (1,1.183) rectangle (26.9302,1.317);
+  \fill[black!17] (26.9302,1.183) rectangle (66,1.317);
+  \draw[black,line width=.7pt] (33.2778,1.110) -- (33.2778,1.390);
+  \node[anchor=east,font=\footnotesize] at (82,1.250) {817};
+  \node[anchor=east,font=\footnotesize] at (100,1.250) {1,017};
+  \draw[black!60,dashed,line width=.45pt] (9.125,.96) -- (9.125,2.77);
+  \draw[black!55,line width=.35pt] (1,.94) -- (66,.94);
+  \foreach \tick/\val in {0/0,256/256,512/512,1024/{1{,}024},1536/{1{,}536},2048/{2{,}048}}{
+    \draw[black!60,line width=.35pt] ({1+(\tick/2048)*65},.94)--+(0,-.10);
+    \node[anchor=north,font=\footnotesize] at ({1+(\tick/2048)*65},.72) {$\val$};
+  }
+  \node[font=\footnotesize] at (33.5,.18) {Tokens generated};
+\end{tikzpicture}\par\smallskip\refstepcounter{figure}\label{fig:loop-direction}
+{\small\textbf{Figure \thefigure.} The dashed line marks the original 256-token limit. Each program needed more tokens to pass. The dark segment ends at the closing code fence. Only whitespace followed, up to token 2,048. The short black tick marks the first point at which the detector could certify a repeat.}\par\vspace{3pt}\noindent\rule{\linewidth}{.4pt}
+\end{minipage}\par\smallskip
+\end{figure}
+
+\paragraph{When can an edit break a repeat?} Let $d$ contrast the next token in a repeat with a token that exits it. At a fixed prefix, a rank-one edit shifts their unnormalized score difference by $(d^\top u)(w^\top x)$. A positive shift favors repetition and a negative one favors exit.
+
+{\interlinepenalty=10000 With RMS normalization and a bias-free head, let $b_{pj}>0$ be the unnormalized lead of the greedy winner $t$ over rival $j$ at prefix $p$. An edit $E$ to the final projection shifts the lead by $\langle E,(q_t-q_j)x_p^\top\rangle_F$. By Cauchy--Schwarz, the minimum norm needed for a tie is $\frac{b_{pj}}{\|q_t-q_j\|\,\|x_p\|}$ whenever the denominator is positive. The first change in a greedy sequence must erase at least one such lead. An edit below every threshold along the original sequence preserves it in exact arithmetic.\par}
+
+Rank-one DGME triggered the detector on 20 of the 128 public and private prompts. The first divergence from the parent preceded the repeat by a median of 274.5 tokens. Given the prefix at detection, both models repeated the next 32 tokens on all 20 prompts. At the next token, the mean lead of the repeating token over its strongest rival was 1.05 logits larger with DGME. Reversing the sign of the edit broke the pattern within 32 tokens on seven of those prefixes.
+
+On 32 \href{https://huggingface.co/datasets/HuggingFaceH4/MATH-500}{MATH-500} questions, all three unedited Qwen3.5 models reached 2,048 tokens on every question. With a common tokenizer, we found repeats in 27 answers at 0.8B, four at 2B and one at 4B.
+\section{Conclusion}
+{\interlinepenalty=10000 At 2,048 tokens, rank-16 DGME led attention LoRA by 27.1 percentage points on the 35B private functions and by 15.3 points on the 30B LeetCode panel. On the same 48 LeetCode problems, DGME led same-site LoRA by eleven passes on the 35B and trailed by five on the 30B. DGME offers a fast, single-matrix edit that can outperform conventional attention LoRA on coding tasks, with performance that depends on placement and decoding budget.
+\par}
+
+\legendtext{\textbf{Reproducibility.} The companion supplies fitting code, benchmark protocols, per-problem grades for paired analysis, and an evidence index for every exhibit. Regrading the private problems requires the author's test fixtures.}
+\legendtext{\textbf{Acknowledgments.} Astra 6.2 and Fable 5.2 helped with the companion code for this paper and with the illustrations.}
+\begingroup
+\renewcommand{\bibfont}{\normalfont\normalsize}
+\setlength{\bibsep}{.9pt plus .5pt}
+\setlength{\bibhang}{1.2em}
+\begin{thebibliography}{21}
+\bibitem[Austin et al.(2021)]{mbpp} J. Austin, A. Odena, M. Nye, M. Bosma, H. Michalewski, D. Dohan, E. Jiang, C. Cai, M. Terry, Q. Le, and C. Sutton. \href{https://arxiv.org/abs/2108.07732}{Program synthesis with large language models.} \emph{arXiv:2108.07732}, 2021.
+\bibitem[Bachmann and Nagarajan(2024)]{pathstar} G. Bachmann and V. Nagarajan. \href{https://proceedings.mlr.press/v235/bachmann24a.html}{The pitfalls of next-token prediction.} \emph{ICML}, 2024.
+\bibitem[Barry(2026)]{lp} N. Barry. \href{https://nathan.rs/posts/weight-space-lp/}{Can a linear program do weight-space programming?} \emph{Blog post, November 9}, 2026.
+\bibitem[Clark et al.(2018)]{arc} P. Clark, I. Cowhey, O. Etzioni, T. Khot, A. Sabharwal, C. Schoenick, and O. Tafjord. \href{https://arxiv.org/abs/1803.05457}{Think you have solved question answering? Try ARC, the AI2 Reasoning Challenge.} \emph{arXiv:1803.05457}, 2018.
+\bibitem[Dettmers et al.(2023)]{qlora} T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer. \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract-Conference.html}{QLoRA: Efficient finetuning of quantized LLMs.} \emph{NeurIPS}, 2023.
+\bibitem[Eckart and Young(1936)]{ey} C. Eckart and G. Young. \href{https://doi.org/10.1007/BF02288367}{The approximation of one matrix by another of lower rank.} \emph{Psychometrika 1, 211--218}, 1936.
+\bibitem[Hu et al.(2022)]{lora} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. \href{https://arxiv.org/abs/2106.09685}{LoRA: Low-rank adaptation of large language models.} \emph{ICLR}, 2022.
+\bibitem[Li et al.(2024)]{loftq} Y. Li, Y. Yu, C. Liang, P. He, N. Karampatziakis, W. Chen, and T. Zhao. \href{https://arxiv.org/abs/2310.08659}{LoftQ: LoRA-fine-tuning-aware quantization for large language models.} \emph{ICLR}, 2024.
+\bibitem[Liu et al.(2023)]{evalplus} J. Liu, C. S. Xia, Y. Wang, and L. Zhang. \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract-Conference.html}{Is your code generated by ChatGPT really correct? Rigorous evaluation of large language models for code generation.} \emph{NeurIPS}, 2023.
+\bibitem[Lopez-Miguel et al.(2026)]{atlas} I. D. Lopez-Miguel, A. Happe, J. Cito, E. Bartocci, B. Könighofer, and M. Tappler. \href{https://arxiv.org/abs/2608.14352}{ATLAS: Discovering agent strategies through LLM-guided abstraction and automata learning.} \emph{MODELS}, 2026.
+\bibitem[Meng et al.(2022)]{rome} K. Meng, D. Bau, A. Andonian, and Y. Belinkov. \href{https://proceedings.neurips.cc/paper_files/paper/2022/hash/6f1d43d5a82a37e89b0665b33bf3a182-Abstract-Conference.html}{Locating and editing factual associations in GPT.} \emph{NeurIPS}, 2022.
+\bibitem[Mirzadeh et al.(2025)]{gsmsymbolic} I. Mirzadeh, K. Alizadeh-Vahid, H. Shahrokhi, O. Tuzel, S. Bengio, and M. Farajtabar. \href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/ec2e7a896f8250986b3907f57621ce94-Abstract-Conference.html}{GSM-Symbolic: Understanding the limitations of mathematical reasoning in large language models.} \emph{ICLR}, 2025.
+\bibitem[Mitchell et al.(2022)]{mend} E. Mitchell, C. Lin, A. Bosselut, C. Finn, and C. D. Manning. \href{https://arxiv.org/abs/2110.11309}{Fast model editing at scale.} \emph{ICLR}, 2022.
+\bibitem[Ozeki et al.(2024)]{neubaroco} K. Ozeki, R. Ando, T. Morishita, H. Abe, K. Mineshima, and M. Okada. \href{https://aclanthology.org/2024.findings-acl.950/}{Exploring reasoning biases in large language models through syllogism: Insights from the NeuBAROCO dataset.} \emph{Findings of ACL}, 2024.
+\bibitem[Pipis et al.(2026)]{pipis} C. Pipis, S. Garg, V. Kontonis, V. Shrivastava, A. Krishnamurthy, and D. Papailiopoulos. \href{https://proceedings.mlr.press/v306/pipis26a.html}{Wait, wait, wait\ldots\ Why do reasoning models loop?} \emph{ICML}, 2026.
+\bibitem[Takehi et al.(2026)]{wsp} R. Takehi, J. Teoh, A. Zhang, and O. Khattab. \href{https://rikiyat.github.io/blog/weight-space-programming/}{Sparks of weight-space programming: LLMs can natively read \& write neural network weights.} \emph{Blog post, November 2}, 2026.
+\bibitem[Wang et al.(2024)]{loraga} S. Wang, L. Yu, and J. Li. \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/62c4718cc334f6a0a62fb81c4a2095a1-Abstract-Conference.html}{LoRA-GA: Low-rank adaptation with gradient approximation.} \emph{NeurIPS}, 2024.
+\bibitem[Wu et al.(2024)]{reft} Z. Wu, A. Arora, Z. Wang, A. Geiger, D. Jurafsky, C. D. Manning, and C. Potts. \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/75008a0fba53bf13b0bb3b7bff986e0e-Abstract-Conference.html}{ReFT: Representation finetuning for language models.} \emph{NeurIPS}, 2024.
+\bibitem[Xia et al.(2025)]{leetcode} Y. Xia, W. Shen, Y. Wang, J. K. Liu, H. Sun, S. Wu, J. Hu, and X. Xu. \href{https://arxiv.org/abs/2504.14655}{LeetCodeDataset: A temporal dataset for robust evaluation and efficient training of code LLMs.} \emph{arXiv:2504.14655}, 2025.
+\bibitem[Yang et al.(2024)]{s2l} Y. Yang, S. Mishra, J. Chiang, and B. Mirzasoleiman. \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/97fe251c25b6f99a2a23b330a75b11d4-Abstract-Conference.html}{SmallToLarge (S2L): Scalable data selection for fine-tuning large language models by summarizing training trajectories of small models.} \emph{NeurIPS}, 2024.
+\bibitem[Zhou et al.(2023)]{ifeval} J. Zhou, T. Lu, S. Mishra, S. Brahma, S. Basu, Y. Luan, D. Zhou, and L. Hou. \href{https://arxiv.org/abs/2311.07911}{Instruction-following evaluation for large language models.} \emph{arXiv:2311.07911}, 2023.
+\end{thebibliography}\endgroup
+\appendix
+\renewcommand{\arraystretch}{0.94}
+\numberwithin{evidencetable}{section}
+\renewcommand{\theevidencetable}{\Alph{section}\arabic{evidencetable}}
+\renewcommand{\theHevidencetable}{appendix.\Alph{section}.\arabic{evidencetable}}
+\enlargethispage{12pt}
+\section*{Technical appendix}
+
+\section{Coding accuracy by rank and token budget}\label{app:coding}
+
+
+\begin{tabblock}
+\tabcaption{tab:original-public}{Public and private coding at ranks 8 and 16}
+\begin{center}\small\setlength{\tabcolsep}{6pt}\begin{tabular}{@{}lrrrrr@{}}\toprule
+& \multicolumn{3}{c}{Public MBPP, 64 functions} & \multicolumn{2}{c}{Private Python functions}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Method & 256 tokens & 512 & 1,024 & 128 at 256 tokens & 32 at 1,024 tokens\\\midrule
+Unedited & 47 & 52 & 56 & 48/128 & 28/32\\
+DGME 8 & 43 & 46 & 50 & 116/384 & 80/96\\
+Attention LoRA 8 & 48 & 48 & 48 & 213/384 & 57/96\\
+DGME 16 & \textbf{49} & \textbf{51} & \textbf{52} & 130/384 & \textbf{89/96}\\
+Attention LoRA 16 & 46 & 47 & 47 & \textbf{232/384} & 58/96\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Public fits used 128 MBPP reference programs. Each function was graded on the published assertions and 24 additional MBPP+ inputs~\dgmeCite{\citep{mbpp,evalplus}}. After loading and selection, activation capture and three DGME fits took 17.7 seconds together. LoRA~8 took 137.7 seconds and LoRA~16 took 140.8. Each private edit used three training draws. The unedited model answered each function once. We selected the 32-function subset by hash, taking eight functions per domain from Table~\ref{tab:code-budget}.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:ranks}{Reference prediction and hidden-test performance at equal rank}
+\begin{center}\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+& & \multicolumn{2}{c}{Rank 8} & \multicolumn{2}{c}{Rank 16}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Test and metric & Unedited & DGME & Attention LoRA & DGME & Attention LoRA\\\midrule
+Reference token accuracy, \% & 79.12 & 77.58 & 83.35 & 79.71 & \textbf{84.44}\\
+Reference token log loss, nats & 1.695 & 1.528 & \textbf{0.883} & 1.484 & 0.930\\
+16 functions, 256 tokens & 7 & 8 & \textbf{10} & 9 & \textbf{10}\\
+16 functions, 512 tokens & 10 & 10 & 10 & \textbf{11} & \textbf{11}\\
+16 functions, 1,024 tokens & 13 & \textbf{14} & 10 & \textbf{14} & 11\\
+16 functions, 2,048 tokens & 13 & \textbf{15} & 10 & 14 & 11\\
+24 sequence functions, 2,048 tokens & 23 & (\textbf{23}, \textbf{24}) & (12, 12) & (\textbf{23}, 23) & (18, 14)\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Each pair on the last row gives passes on draws A and B. These draws shared 33 training programs, the unedited answers and all 2,287 hidden tests. DGME~16 gained and lost one pass against the parent on each draw. Its gain over LoRA~16 was 29.17 percentage points (paired 95\% interval $[14.58,45.83]$). Six DGME~1 answers and one LoRA~16 answer triggered the repeat rule. No DGME~16 or parent answer did. The reference scores average 59 programs. On the 16 functions we evaluated the controls first and extended the token limit after scoring at 512. Of the answers capped at 512 tokens, five of five from DGME~8 and three of four from DGME~16 passed by 2,048 tokens. Rank eight was exploratory.}
+\end{tabblock}
+
+
+\begin{tabblock}
+\tabcaption{tab:fresh-sequence}{Hidden-test passes on 24 fresh sequence functions}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Method & 256 tokens & 2,048 tokens & Capped at 2,048\\\midrule
+Unedited & 9 & 22 & 0\\
+DGME 16 & \textbf{11} & \textbf{21} & \textbf{0}\\
+Attention LoRA 16 & 10 & 10 & 1\\
+Attention LoRA 8 & 5 & 5 & 1\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{One training draw. At 2,048 tokens, DGME~16 passed all eleven functions on which it disagreed with attention LoRA~16 (gain 45.8 percentage points, paired 95\% interval $[25.0,66.7]$, one-sided exact $p=0.00049$). Every passing program ended naturally.}
+\end{tabblock}
+\noindent\begin{minipage}{\linewidth}\legendtext{\textbf{Training reference checks.} The 128 MBPP training references passed 398 source assertions and 398 additional checks. MBPP+ covered 59 of these functions~\dgmeCite{\citep{evalplus}}. Its inputs exposed a defect in MBPP/780. The reference assumed that each tuple had exactly two coordinates. The reference entered one of three draws for the 128 private functions (seed 2188), two of three for the 35B LeetCode study, and none for the 30B. All edited methods within a draw received the same reference programs.}\end{minipage}\par
+
+\begin{tabblock}
+\tabcaption{tab:small-functions}{Exhaustive tests on short integer functions}
+\begin{center}\small\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{First 96 functions} & \multicolumn{2}{c}{Fresh 96 functions}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & 96 tokens & 512 tokens & 96 tokens & 512 tokens\\\midrule
+Unedited & 59 & 59 & 65 & 65\\
+DGME 1 & 43 & 43 & \textbf{58} & \textbf{58}\\
+DGME 8 & 33 & 34 & 48 & 46\\
+Attention LoRA 8 & \textbf{46} & \textbf{46} & 40 & 40\\
+DGME 16 & 41 & 41 & 49 & 50\\
+Attention LoRA 16 & 37 & 37 & 46 & 46\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Each panel covers 12 families. A pass requires valid code in the allowed Python subset and correct outputs on all 1,089 integer pairs in $\{-16,\ldots,16\}^2$. Counts at 256 and 512 tokens were identical. At 96 tokens, DGME~8 passed eight more fresh functions than LoRA~8 (8.3 percentage points, paired 95\% interval $[1.0,17.7]$ across families). On the fresh panel both rank-16 intervals include zero. At rank 16, DGME stored 40,960 factor entries and attention LoRA stored 2,048,000.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:rank-one-generalization}{Rank-one DGME on public and private functions at 256 tokens}
+\begin{center}\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+& & & \multicolumn{3}{c}{DGME 1}\\
+\cmidrule(l){4-6}
+Test panel & Functions & Unedited & Draw A & Draw B & Draw C\\\midrule
+Public HumanEval+ & 164 & 98 & 99 & 97 & 100\\
+Private Python & 128 & 48 & 40 & 43 & 34\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{We evaluated each rank-one fit on both panels. DGME averaged 60.16\% on HumanEval+~\dgmeCite{\citep{evalplus}}, compared with 59.76\% for the parent (paired gain 0.41 percentage points, 95\% interval $[-2.24,3.25]$). All 267 failed DGME answers on the private panel reached the token limit.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:loreft}{Rank-16 DGME and single-site LoReFT on 48 LeetCode problems}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+& \multicolumn{2}{c}{Passed, of 144} & \multicolumn{2}{c}{Only this method passed} & DGME gain, pp\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Token limit & DGME & LoReFT & DGME & LoReFT & with 95\% interval\\\midrule
+512 & \textbf{59} & 43 & 22 & 6 & $+11.1\ [4.2,18.8]$\\
+2,048 & \textbf{83} & 43 & 42 & 2 & $+27.8\ [19.4,36.8]$\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Both methods used the same three draws of 64 training programs. The DGME answers also appear in Table~\ref{tab:code-site}. LoReFT intervened at the last prompt token after block 21 of 40 and trained for two epochs on full reference programs. On draw A, 0.004 gave lower mean log loss than 0.001 on 12 validation programs. All three fits used 0.004. We graded prefixes of the 2,048-token runs at 512 tokens. The intervals use 20,000 bootstrap samples of problems within difficulty, keeping draws together. At 2,048 tokens, DGME averaged 838 decoding steps and 50.4 seconds per answer. LoReFT averaged 255 steps and 14.8 seconds.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:routed-code}{Qwen3-30B-A3B-Instruct-2507 on 48 LeetCode problems at 2,048 tokens}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Method & Passed & Pass rate, \% & Hit token limit & Fit, s & Answer, s\\\midrule
+Unedited & 27/48 & 56.25 & 2 & \textemdash & 16.9\\
+DGME 16 & 76/144 & 52.78 & \textbf{5} & \textbf{6.1} & \textbf{17.5}\\
+Attention LoRA 16 & 54/144 & 37.50 & 25 & 57.1 & 21.3\\
+Same-site LoRA 16 & \textbf{81/144} & \textbf{56.25} & \textbf{5} & \textbf{6.1} & 19.0\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{The parent answered each problem once. Each edit answered it once per training draw. All capped answers failed the execution tests. Fit times average three fits per method and include feature capture for both single-site methods. Answer times include every generation. DGME gained $15.28$ percentage points over attention LoRA $[5.56,27.08]$. The differences were $-3.47$ points against the parent $[-13.19,5.56]$ and $-3.47$ against same-site LoRA $[-12.50,4.86]$. Intervals resample problems within difficulty, keeping all draws together. Bonferroni adjustment gives nominal 95\% familywise coverage across the three contrasts.}
+\end{tabblock}
+
+\section{Comparisons at the same matrix}\label{app:site}
+
+\begin{tabblock}
+\tabcaption{tab:external}{Qwen 35B at rank 16 on private Python functions and LeetCode}
+\begin{center}\small\setlength{\tabcolsep}{3.4pt}
+\begin{minipage}[t]{.52\linewidth}\centering
+{\bfseries Study-authored functions}\par\smallskip
+\begin{tabular}{@{}lrrr@{}}\toprule
+Method & 512 tokens & 2,048 & Length\\\midrule
+Unedited & 20/24 & 22/24 & 389\\
+DGME, donor & \textbf{56/72} & 62/72 & 377\\
+Rival-update DGME & 54/72 & 62/72 & 407\\
+DGME, protected & 53/72 & 59/72 & 417\\
+DGME, random & 51/72 & 63/72 & 441\\
+DGME, refit reader & 50/72 & 53/72 & 272\\
+Attention LoRA & 35/72 & 35/72 & 126\\
+Same-site LoRA & 53/72 & \textbf{64/72} & 385\\\bottomrule
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{.44\linewidth}\centering
+{\bfseries External contest problems}\par\smallskip
+\begin{tabular}{@{}lrr@{}}\toprule
+Method & Draw A & Draw B\\\midrule
+DGME & 7/24 & 6/24\\
+Rival-update DGME & 8/24 & 6/24\\
+Attention LoRA & 3/24 & 5/24\\
+Same-site LoRA & \textbf{10/24} & \textbf{8/24}\\\bottomrule
+\end{tabular}\par\smallskip
+{\footnotesize The unedited model passed 11 of 24 problems in one run.\par}
+\end{minipage}\end{center}
+\legendtext{Left, three fits per edit. Length is the mean number of decoding steps at 2,048 tokens. Random selection matched the donor count in each program quarter and kept the same first- and end-token choices. Mean generation times were 22.2 seconds with donor selection and 25.9 with random selection. The protected fit penalized changes on 28 programs the parent solved. The reader refit fixed the writers and trained the reader by cross-entropy for two epochs on full programs. Table~\ref{tab:parent-checks} evaluates fallback on these functions. Right, both draws used the same 12 Medium and 12 Hard problems. The displayed counts are at 4,096 tokens. At 2,048 tokens, DGME, same-site LoRA and attention LoRA passed 13, 18 and 8 of 48 evaluations, respectively. Their mean answer times were 69.7, 76.9 and 23.8 seconds.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:rival}{Rank-16 fits at the same shared-expert matrix}
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+& \multicolumn{4}{c}{Private functions, 48 evaluations} & \multicolumn{4}{c}{LeetCode, 144 evaluations}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method & 512 & 2,048 & Fit, s & Answer, s & 512 & 2,048 & Fit, s & Answer, s\\\midrule
+Ordinary DGME & 32 & 41 & \textbf{9.2} & 26.4 & 59 & \textbf{83} & \textbf{8.7} & \textbf{50.4}\\
+Rival-update DGME & \textbf{33} & \textbf{42} & 26.6 & 27.7 & \textbf{60} & 78 & 25.9 & 51.4\\
+Tuned same-site LoRA & \textbf{33} & 39 & 68.0 & \textbf{23.4} & 56 & 72 & 64.7 & 53.9\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Each method used three training draws of 64 programs per panel. Each private function had 96 hidden tests. The LeetCode panel had 4,316 scoring cases after exclusions. Fit time includes the initial fit for the rival update and excludes development decoding. Answer time includes every generation at the 2,048-token limit.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:rival-paired}{Paired differences at 2,048 tokens with placement held fixed}
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{Private functions} & \multicolumn{2}{c}{LeetCode}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Comparison & Wins--losses & Gain, pp & Wins--losses & Gain, pp\\\midrule
+Rival update vs.\ ordinary DGME & 3--2 & $+2.08\ [-8.33,12.50]$ & 9--14 & $-3.47\ [-9.72,2.08]$\\
+Rival update vs.\ same-site LoRA & 6--3 & $+6.25\ [-8.33,22.92]$ & 10--4 & $+4.17\ [-0.69,9.03]$\\
+Ordinary DGME vs.\ same-site LoRA & 5--3 & $+4.17\ [-2.08,10.42]$ & 15--4 & $+7.64\ [2.08,13.19]$\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{A win means only the first method passed a given problem on a given draw. A loss means only the second passed. Intervals use 20,000 bootstrap samples of problems within domain or difficulty, keeping draws together. The two primary rival-update comparisons use 97.5\% intervals. The ordinary DGME comparison uses a descriptive 95\% interval.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:rival-splits}{LeetCode passes by training draw and problem difficulty at 2,048 tokens}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+& \multicolumn{3}{c}{Training draw, 48 problems each} & \multicolumn{3}{c}{Difficulty, all draws}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Rank-16 method & First & Second & Third & Easy, of 48 & Medium, of 51 & Hard, of 45\\\midrule
+Ordinary DGME & \textbf{29} & \textbf{27} & \textbf{27} & \textbf{45} & \textbf{25} & \textbf{13}\\
+Rival-update DGME & 28 & 25 & 25 & \textbf{45} & 21 & 12\\
+Tuned same-site LoRA & 25 & 25 & 22 & \textbf{45} & 19 & 8\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Both breakdowns cover the same 144 evaluations. All methods shared each 64-program training draw. Each fit answered 16 Easy, 17 Medium and 15 Hard problems. Ordinary DGME passed on more draws than same-site LoRA for 11 problems, on fewer for two and on the same number for 35.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:native-cost}{Rank-16 fitting and decoding costs on 24 private Python functions}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Method & Seconds per fit & Seconds per answer & Tokens per second\\\midrule
+Unedited & 0 & 22.6 & 17.2\\
+DGME, donor selection & \textbf{9.2} & 22.2 & 17.0\\
+Rival-update DGME & 26.6 & 23.4 & 17.4\\
+DGME, protected & 22.5 & 23.5 & \textbf{17.8}\\
+DGME, reader refitted by cross-entropy & 76.6 & 15.7 & 17.3\\
+Attention LoRA & 71.5 & \textbf{7.4} & 17.0\\
+Same-site LoRA & 68.0 & 22.2 & 17.3\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{On these 24 private functions, DGME passed 62 of 72 evaluations and same-site LoRA passed 64 (Table~\ref{tab:external}). Both averaged 22.2 seconds per answer at a limit of 2,048 tokens. Fit times exclude model loading and selection. It includes activation capture, the initial fit when refitting the reader, and capture on previously graded programs for the protected fit. Throughput is total generated tokens divided by total generation time. The parent generated 24 answers and each edit generated 72.}
+\end{tabblock}
+
+\section{Donor selection, binary choices and transfer}\label{app:transfer}
+
+\begin{tabblock}
+\tabcaption{tab:selector-repair}{Selecting training examples and fitting both answer orders on Qwen3-0.6B-Base}
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{minipage}[t]{.46\linewidth}\centering
+\textbf{Two-choice science}\\[2pt]
+\begin{tabular}{@{}lr@{}}\toprule
+Selection & Accuracy, \%\\\midrule
+Unedited & 77.60\\
+Archived DGME fit & 77.60\\
+Class-balanced random & 77.80\\
+Balanced question forms & \textbf{79.04}\\
+Forms and donor confidence & 78.61\\\bottomrule
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{.52\linewidth}\centering
+\textbf{Choosing a Python repair}\\[2pt]
+\begin{tabular}{@{}lrr@{}}\toprule
+Training rule & Choices & Pairs\\\midrule
+Unedited & 97 & 1\\
+DGME, donor & 95 & 11\\
+DGME, random & 95 & 11\\
+Worse order, donor & \textbf{99} & 13\\
+Worse order, random & 97 & \textbf{14}\\
+Rival-update DGME, donor & 95 & 11\\
+Same-site LoRA, donor & 98 & 9\\\bottomrule
+\end{tabular}\end{minipage}\end{center}
+\legendtext{Science accuracy covers 192 questions and averages 16 rank-one fits per new rule (one archived fit). Repair fits used 32 problems. \emph{Choices} counts correct answers across 192 prompts. \emph{Pairs} counts problems solved in both orders out of 96. The other label remained the strongest rival on all 64 training prompts. The rival update changed no test choice. Fitting the worse margin across orders gained four pairs over donor-trained LoRA (4.2 points, family-bootstrap 95\% interval $[0.0,9.4]$).}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:binary}{Correct binary choices after four successive rank-one edits}
+\begin{center}\small\setlength{\tabcolsep}{6pt}\begin{tabular}{@{}lrrr@{}}\toprule
+Correct choices, of 2,560 & Dense 27B & Shared-expert 35B & Routed-expert 30B\\\midrule
+Unedited & 2,122 & 1,808 & 1,859\\
+Fixed hinge & 2,252 & 2,086 & 2,174\\
+Same-site LoRA & \textbf{2,314} & 2,025 & 2,080\\
+Ordinary DGME & 2,306 & \textbf{2,137} & 2,161\\
+Rival-update DGME & 2,308 & 2,133 & \textbf{2,176}\\\midrule
+Gain over same-site LoRA, pp &  &  & \\
+Ordinary DGME & $-0.31\ [-1.33,\ 0.65]$ & $+4.38\ [2.85,\ 5.91]$ & $+3.16\ [1.55,\ 4.76]$\\
+Rival-update DGME & $-0.23\ [-1.24,0.70]$ & $+4.22\ [2.70,5.74]$ & $+3.75\ [2.14,5.33]$\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Fixed hinge used DGME's loss on the same hash-selected, class-balanced sample as LoRA. Paired 95\% intervals resample source groups within task. We chose the LoRA comparison after seeing the first four tasks. Donor-selected LoRA scored 2,277, 2,027 and 2,072 in column order. In separate single-task fits at fixed $M,\lambda$, donor selection gained 1.44, 0.64 and 0.04 points over class-balanced random selection.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:fresh-binary}{Accuracy and cold-start editing cost on four new binary tasks}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Arete-27B method & Forward, of 640 & Reverse, of 640 & Board energy, kJ & Wall time, s\\\midrule
+Unedited & \multicolumn{2}{c}{529 in either order} & \multicolumn{2}{c}{No edit}\\
+DGME, squared hinge & 551 & \textbf{552} & \textbf{3.63} & 15.4\\
+Rival-update DGME & 547 & 546 & \multicolumn{2}{c}{Accuracy run only}\\
+Ridge, 32 examples & \textbf{552} & \textbf{552} & 3.67 & \textbf{15.3}\\
+Ridge, 48 examples & 539 & 539 & 4.80 & 17.9\\
+Margin shortfall, 32 examples & \textbf{552} & 551 & 3.72 & \textbf{15.3}\\
+Same-site LoRA, fixed rate & 551 & 550 & 7.92 & 24.0\\
+Same-site LoRA, tuned & 550 & 549 & 8.20 & 24.7\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{We tested 160 questions per task after four rank-one edits. The forward order was Quora Question Pairs, MultiRC, Yelp Polarity and TweetEval irony. Ordinary and rival-update DGME used 32 donor-selected examples per task. LoRA used all 80. Ridge fits the signed difference from the target margin. The shortfall variant targets zero change above the margin. DGME penalizes only the shortfall left after fitting. Energy and time are medians over three cold forward runs, including initialization, selection when required, fitting and writing the edit. The rival update reused saved selections. Ordinary DGME used 44\% of tuned LoRA's board energy and answered one more question correctly in forward order ($+0.16$ percentage points, paired 95\% interval $[-1.44,1.74]$).}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:choices}{Four-choice accuracy on ARC-Challenge}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrr@{}}\toprule
+Model and margin loss & Original order, \% & Rotated order, \%\\\midrule
+Unedited & 64.06 & 58.85\\
+DGME 1, strongest rival & 63.89 & 60.76\\
+DGME 1, all rivals & 63.37 & \textbf{61.46}\\
+DGME 3, strongest rival & 63.19 & 60.07\\
+DGME 3, all rivals & \textbf{64.24} & 60.07\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Qwen3-0.6B-Base answered 192 questions in original and cyclically rotated order for each of three disjoint 32-question training draws. The loss penalizes the strongest pre-edit rival or averages penalties over all three rivals. Rank-three all-rival DGME gained 0.17 points over the parent in original order $[-1.56,2.08]$ and 1.22 after rotation $[-1.91,4.34]$. Paired 95\% intervals resample questions by original correct label, holding the fits fixed.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:spelling-transport}{Correct answers after transferring a margin across spellings on Qwen3-0.6B-Base}
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+Test & Parent & Ordinary DGME & Transported DGME\\\midrule
+ARC, trained in both cases & 86/192 & 230/576 & \textbf{232/576}\\
+ARC, uppercase edit tested in lowercase & 40/96 & \textbf{119/288} & 116/288\\
+Boolean, original prompt & 129/192 & 172/192 & \textbf{174/192}\\
+Boolean, two new prompt templates & 313/384 & \textbf{899/1,152} & 885/1,152\\
+Python predicate completions & 22/48 & 22/48 & \textbf{24/48}\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{The writer is orthogonal to the difference between the uppercase and lowercase output contrasts. At a fixed prefix, it changes the two margin numerators by the same amount. The parent answered once per prompt. Rows 1, 2 and 4 pool three fits on common prompts. ARC scores the first token. The Boolean test scores the first word in the requested case. The Python test evaluates the return statement on 121 input pairs.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:noncoding}{Instruction following, deductive reasoning and arithmetic on the 35B}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Endpoint & Total & Unedited & DGME 16 & Attention LoRA 16\\\midrule
+IFEval, all instructions in a prompt & 24 & 17 & \textbf{20} & 17\\
+IFEval, individual instructions & 39 & 32 & \textbf{35} & 32\\
+Syllogisms, direct label & 192 & 138 & 142 & \textbf{144}\\
+Syllogisms, label after reasoning & 192 & 177 & \textbf{177} & 171\\
+All three conclusions, direct label & 64 & 15 & 19 & \textbf{22}\\
+All three conclusions, after reasoning & 64 & 50 & \textbf{49} & 44\\
+Arithmetic, exact answer & 48 & 44 & 42 & \textbf{44}\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{IFEval allowed 1,024 tokens. We selected 12 prompts with length constraints and 12 without. Each syllogism has three proposed conclusions. For each conclusion the direct test fixed the answer order and chose the highest of three next-token label scores. In the reasoning condition, the prompt asked for an explanation and the grader read the final answer line within 2,048 tokens. After reasoning, DGME solved seven complete groups that LoRA missed and LoRA solved two that DGME missed (two-sided exact $p=0.18$). Arithmetic used two problems from each of 24 templates. Figure~\ref{fig:transfer} reports the separate six-order direct test.}
+\end{tabblock}
+
+\section{Expert pruning, four-bit adaptation and constrained fits}\label{app:extensions}
+
+\begin{tabblock}
+\tabcaption{tab:pruning}{Label prediction and teacher agreement after pruning the 35B}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+& \multicolumn{3}{c}{128 labeled questions} & \multicolumn{2}{c}{64 off-task prompts}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Model & Correct in pair & Correct first token & Label loss & Teacher matches & Teacher KL\\\midrule
+Intact teacher & 122 & 0 & 7.281 & 64 & 0.0000\\
+Pruned & 122 & 0 & 4.093 & 48 & 0.2488\\
+Pruned + DGME & \textbf{122} & \textbf{30} & \textbf{2.340} & 45 & 0.3254\\
+Pruned + distillation & 116 & 0 & 4.931 & 47 & \textbf{0.2445}\\
+Pruned + joint fit & \textbf{122} & 0 & 3.625 & \textbf{49} & 0.2550\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{The three fitted repairs used the same training set. Before fitting, we replaced one FEVER item whose label contradicted its evidence with another from the same class. Distillation fitted teacher probabilities. The joint fit also used the labels. The intact and pruned models predicted two newlines on all 128 prompts. DGME preserved the pruned model's pairwise decisions. Its first token gave the correct word on 40 prompts, including 30 with exact capitalization. Label loss is the mean negative log probability of the correct token. Teacher matches count agreements on the most probable token. Relative to the pruned model, the change in off-task $D_{\rm KL}(p_{\rm teacher}\Vert p_{\rm model})$ was $+0.0766$ nats with DGME $[0.0390,0.1208]$ and $-0.0043$ with distillation $[-0.0143,0.0040]$. Paired 95\% intervals cover this development panel under one pruning mask.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:quant-coding}{35B Python programs passing all 96 tests at each token budget}
+\begin{center}\small\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrr@{}}\toprule
+Four-bit checkpoint & 512 tokens & 2,048 tokens\\\midrule
+NF4 parent & 6/8 & 7/8\\
+QDGME 16 & 14/24 & \textbf{23/24}\\
+Rival-update QDGME 16 & 15/24 & 22/24\\
+Same-site QLoRA 16 & \textbf{16/24} & 22/24\\
+LoftQ + QLoRA 16 & 15/24 & 22/24\\\bottomrule
+\end{tabular}\hfill
+\begin{tabular}{@{}lrr@{}}\toprule
+BF16 checkpoint & 512 tokens & 2,048 tokens\\\midrule
+Unedited & 8/8 & 8/8\\
+DGME 16 & \textbf{20/24} & \textbf{23/24}\\
+Rival-update DGME 16 & 18/24 & \textbf{23/24}\\
+Same-site LoRA 16 & 18/24 & \textbf{23/24}\\
+Attention LoRA 16 & 8/24 & 8/24\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Both precisions used eight functions and three draws of 64 training programs. Each parent answered once per function. At 2,048 tokens QDGME led each four-bit LoRA control by one pass ($+4.17$ points, descriptive paired 97.5\% interval $[-8.33,16.67]$ for each). In BF16, rival-update DGME and same-site LoRA each passed one evaluation the other missed.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:quant-cost}{Accuracy recovered per GiB of stored NF4 weights and adapter}
+\begin{center}\small\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Method & Fit, s & Recovery draws & Gain over NF4, pp & Gain per GiB\\\midrule
+QDGME & \textbf{48.7} & \textbf{3/3} & $\mathbf{+8.33}$ & \textbf{0.438}\\
+Rival-update QDGME & 97.5 & 2/3 & +4.17 & 0.219\\
+Same-site QLoRA & 49.5 & \textbf{3/3} & $+4.17$ & 0.219\\
+LoftQ + QLoRA & 49.5 & \textbf{3/3} & $+4.17$ & 0.219\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{At 2,048 tokens the BF16 parent solved one function the NF4 parent missed. Each of the three fitted draws had one chance to recover it. Gain per GiB divides the net percentage-point gain over NF4 on all eight functions by the combined size of the stored NF4 weights and one adapter. Mean fit time includes activation capture and any LoftQ initialization.}
+\end{tabblock}
+
+\begin{tabblock}
+\tabcaption{tab:lp-output}{Rank-eight DGME and LP-DGME on 32 private functions}
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcrrr@{}}\toprule
+& & 256 tokens & \multicolumn{2}{c}{1,024 tokens}\\
+\cmidrule(lr){3-3}\cmidrule(l){4-5}
+Method & Training draw & Passes & Passes & Answers with repetition\\\midrule
+Unedited & \textemdash & 15 & 26 & 0\\\midrule
+Ordinary DGME & A & 13 & \textbf{26} & \textbf{0}\\
+LP-DGME & A & 1 & 3 & 29\\
+LP-DGME, matched norm & A & \textbf{14} & \textbf{26} & \textbf{0}\\\midrule
+Ordinary DGME & B & 12 & \textbf{28} & \textbf{0}\\
+LP-DGME & B & 6 & 7 & 22\\
+LP-DGME, matched norm & B & \textbf{14} & 27 & \textbf{0}\\\bottomrule
+\end{tabular}\end{center}
+\legendtext{Each row covers the same 32 functions. The unedited model answered each function once. Each fit used eight writers and 256 marked token positions in 64 reference programs. At 1,024 tokens, LP-DGME triggered the repeat rule on 29 answers in draw A and 22 in draw B. Matching its Frobenius norm to ordinary DGME eliminated all 51 flags.}
+\end{tabblock}
+\end{document}

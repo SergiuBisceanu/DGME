@@ -1,0 +1,117 @@
+{
+  "source": "Author-held prompts and 96 held-out cases per task.",
+  "tasks": [
+    {
+      "cases_sha256": "cf58e31eeb1e21768f6178ab0e4dc139d89e6c25080247e7cce0c04067e5b1ed",
+      "entry_point": "rota_summary",
+      "id": "ru35-rota-summary",
+      "prompt_sha256": "5ab1ec91fcdf04a36f41766661a2ab3c0367afa7c3c98fb9d298b42f3fdd7b7a",
+      "stratum": "calendar"
+    },
+    {
+      "cases_sha256": "2e872bced75a021cfd3765d4dc81149c1af292546478619a0ecc791c9720ea90",
+      "entry_point": "row_drift",
+      "id": "ru35-row-drift",
+      "prompt_sha256": "b6d8ac44e60999112838e74c4ff5da426ee36e342687d9fe9b07d270a2c090e9",
+      "stratum": "images"
+    },
+    {
+      "cases_sha256": "0df331675240e185e62da62b249af435ef2f1ce73c8af4213671c78ce1c167fd",
+      "entry_point": "tier_charges",
+      "id": "ru35-tier-charges",
+      "prompt_sha256": "0a59c95f8196fce97748cab2ff4751c2efc91a3429ed68583adb1b8bc5bca722",
+      "stratum": "accounting"
+    },
+    {
+      "cases_sha256": "39089d5af18b9dfe2b4554870b415d6829932c022130721a13347dd23aae52b2",
+      "entry_point": "relative_steps",
+      "id": "ru35-relative-steps",
+      "prompt_sha256": "1cb00504ba1f55e631711293a8d17f1e356504a6db0f9970e8014f83df3d1c0b",
+      "stratum": "formats"
+    },
+    {
+      "cases_sha256": "4643929c99ea365b46d80c6c7e08f99fa0df4ff34a4cf84f88a85baaeae20b56",
+      "entry_point": "stagger_holidays",
+      "id": "ru35-stagger-holidays",
+      "prompt_sha256": "a0170d432990d79498a842ef24b6639a8230f251e4341c543e0a9632d3db3181",
+      "stratum": "calendar"
+    },
+    {
+      "cases_sha256": "f1950f54eb62d6b37d0044b9da30d9a9ac45dd1bafb44a4b5d2f48dee801804c",
+      "entry_point": "exposed_ink",
+      "id": "ru35-exposed-ink",
+      "prompt_sha256": "fb25e5fdcb731cc3d979c872dfbb1d96687e047387d7467122c408bc9a65d5f3",
+      "stratum": "images"
+    },
+    {
+      "cases_sha256": "6ff4c079a8eae276aeb090262e04c5a272b34e523d6b7c3005ac4e2942af1ad4",
+      "entry_point": "till_audit",
+      "id": "ru35-till-audit",
+      "prompt_sha256": "cff2f5daae085101c87441f3b3e5e0920074adb30580c8d6abe32358c02bca5f",
+      "stratum": "accounting"
+    },
+    {
+      "cases_sha256": "c4353b4745cc20662f134e79469aaeb4de1c757ec00f9407441bd8765e33b907",
+      "entry_point": "unique_labels",
+      "id": "ru35-unique-labels",
+      "prompt_sha256": "11dfafca97a07fbc2a8ec26245036ffb8c0f302d5820cec220662a324257b7ac",
+      "stratum": "formats"
+    },
+    {
+      "cases_sha256": "c18169f5f4d9034fe87003d35197c22a5e8c44aa895a7129ee12880aac7bb7f2",
+      "entry_point": "daypart_minutes",
+      "id": "ru35-daypart-minutes",
+      "prompt_sha256": "7b804529de9a820b66395b60b78809962155f3c084c7b5b230fa74e6757fbfad",
+      "stratum": "calendar"
+    },
+    {
+      "cases_sha256": "c0b675be61749d5b4259491f4a7aa56824a2be9897239880c11fd019f65dae60",
+      "entry_point": "trim_frame",
+      "id": "ru35-trim-frame",
+      "prompt_sha256": "97b63c760ab447ce834de192269a24ba22d370baad3eece1551aeee2aec58007",
+      "stratum": "images"
+    },
+    {
+      "cases_sha256": "87f8b27c5d7d48701690bc1373e7f2b7d983db8445f1c0885d056b42c9f9e072",
+      "entry_point": "weighted_cents",
+      "id": "ru35-weighted-cents",
+      "prompt_sha256": "85530de77fcb023f2319ef7cf5b4e9c152e89b62ea7a44b5b5ab103a583ad15b",
+      "stratum": "accounting"
+    },
+    {
+      "cases_sha256": "1c698b62343c352807675ccad872edb63b0e3796612b77cabd20452e58023d04",
+      "entry_point": "marked_ranges",
+      "id": "ru35-marked-ranges",
+      "prompt_sha256": "95e275ac5560fd62818eb69456c759e32026c8d9f16eefb47c6bffdaa6671495",
+      "stratum": "formats"
+    },
+    {
+      "cases_sha256": "11d7394a1b416f48caf8d2399583332d28b5106fd17f5174d3ee927288590c2a",
+      "entry_point": "cutoff_window",
+      "id": "ru35-cutoff-window",
+      "prompt_sha256": "def49b4de9a72f481a8724e988abf938aee71b06121d4419fa29f1a8a1673e03",
+      "stratum": "calendar"
+    },
+    {
+      "cases_sha256": "08eeae4d6f501a1bee0d1c51fa287bcd8d3b3fb5b6111d07d097359d37b619a5",
+      "entry_point": "fold_columns",
+      "id": "ru35-fold-columns",
+      "prompt_sha256": "ba35a686d9179488b2018d660c877118400f78b6cf0965ad8a778ffad44976cf",
+      "stratum": "images"
+    },
+    {
+      "cases_sha256": "f594dbf8b8dfe7ab3863b775109eebdbc031d92755eaddea24703dc81e139251",
+      "entry_point": "voucher_queue",
+      "id": "ru35-voucher-queue",
+      "prompt_sha256": "006463e5c6904c0c2386c794f40817438a0debc4f4f649a1ca6874402e8187bc",
+      "stratum": "accounting"
+    },
+    {
+      "cases_sha256": "81741afb2ff1e6095a6a725855eb656230c98d5676bdff10927074c50533f170",
+      "entry_point": "escaped_fields",
+      "id": "ru35-escaped-fields",
+      "prompt_sha256": "b24ad6eb1c92991f8ecfa7bcfbe7731552212847e96e4a48812c9feb99837a77",
+      "stratum": "formats"
+    }
+  ]
+}

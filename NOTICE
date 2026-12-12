@@ -1,0 +1,61 @@
+DGME research companion
+
+Original method and software
+Sergiu Alexandru Bîsceanu. Donor-guided margin editing.
+The reference implementation, study adapters and derived grade ledgers accompany
+the DGME research paper. The current distribution terms are in LICENSE.
+The research used computing resources at Cloudbase Solutions, Timișoara.
+
+External resources
+The companion includes a 128-program MBPP subset and the corresponding donor
+annotations. Model weights, LeetCodeDataset tests and private fixtures are
+separate inputs. Grade ledgers describe measured outcomes.
+The study guides identify the required revisions and manifests.
+
+• Mostly Basic Python Problems (MBPP), Google Research, Austin et al. (2021).
+  https://github.com/google-research/google-research/tree/master/mbpp
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  The study selected 128 programs, formatted their prompts and aligned
+  donor-selected positions to the recipient tokenizer.
+• EvalPlus and its extended Python tests, Liu et al. (2023).
+  https://github.com/evalplus/evalplus
+• ARC-Challenge, Clark et al. (2018), Allen Institute for AI.
+  https://allenai.org/data/arc
+• Contest problems use newfacade/LeetCodeDataset, frozen test split.
+  https://huggingface.co/datasets/newfacade/LeetCodeDataset/tree/215604aeed660029df7de2fea5a4d7b6ed476a08
+  The benchmark guide records the study inputs and checksums.
+• The LoReFT benchmark implements the single-site intervention of Wu et al.,
+  ReFT: Representation Finetuning for Language Models (NeurIPS 2024).
+  https://proceedings.neurips.cc/paper_files/paper/2024/hash/75008a0fba53bf13b0bb3b7bff986e0e-Abstract-Conference.html
+  Its token traces contain the generated answers for the 48 public LeetCode
+  problems; the benchmark guide identifies the base model and tokenizer.
+• The routed replication uses Qwen/Qwen3-30B-A3B-Instruct-2507 (Apache-2.0),
+  revision 0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe. The companion contains
+  generated token traces and outcomes for the same public LeetCode panel.
+  https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/tree/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe
+• The grading procedures use a separately supplied CPython WebAssembly runtime.
+  Native experiments use the model weights and software listed in each study.
+
+See METHOD.md for the mathematical precedents for the edit. The LP variant
+draws on Nathan Barry's use of a linear program to fit a reader for a weight edit:
+https://nathan.rs/posts/weight-space-lp/
+
+Distribution scope and additional attribution
+The private LICENSE governs the project's original material. Upstream material
+retains its own terms. Public benchmark names refer to the availability of the
+underlying tasks. They do not change this checkout's distribution terms.
+
+MBPP snapshot used for the adapted training pool
+https://huggingface.co/datasets/google-research-datasets/mbpp/tree/4bb6404fdc6cacfda99d4ac4205087b89d32030c
+The file benchmarks/rival_update/train.json.gz contains the selected programs.
+Changes include callable signatures, prompt clarifications and normalized line
+endings. The donor positions in donor.json.gz are annotations to this subset.
+The original MBPP material remains under CC BY 4.0, credited above.
+
+The 35B trace files use Qwen/Qwen3.6-35B-A3B (Apache-2.0), revision
+345d467b117d1fd5eda9b879a5988de9ae5f47a7.
+https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7
+The trace files contain generated answers. Author-supplied rights do not
+override third-party rights in those answers. The benchmark guides point to
+separate downloads for the public task corpus, models and runtime.
+https://www.apache.org/licenses/LICENSE-2.0

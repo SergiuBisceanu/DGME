@@ -1,0 +1,124 @@
+{
+  "contest": {
+    "description": "35B, 24 public programming contest problems, two training draws",
+    "evidence_sha256": {
+      "work/external35b/export/complete.json": "f93a76f892207cfa712efbebc74932daa27924b8b21f819d2a0020231d50ed49",
+      "work/external35b/kit/protocol.json": "31a3a4ecb1e8c38d66bc86d04451a6ec3b245c54dde233caf13ca86d9a2602eb",
+      "work/external35b/scored/summary.json": "8a0b34d722b8693fb3a49f275f8a724760e4c15c9d86dfff3dbbbdad80f4d282",
+      "work/external35b/scored/tasks.csv": "26ce7b1fff1be82920af543bbed195617898c9eda5f0241a093a5582787df53b"
+    },
+    "file": "contest.csv",
+    "records": 216,
+    "reference": "31a3a4ecb1e8c38d66bc86d04451a6ec3b245c54dde233caf13ca86d9a2602eb",
+    "sha256": "1ca6b3da44ee041dc089b2277a027cfe517224382d7bbc9c1356f7025f8f8bf1",
+    "tasks": 24
+  },
+  "lp-choice-r1": {
+    "description": "Qwen3-0.6B-Base, 96 fresh four-choice ARC-Challenge questions, three training draws, rank 1",
+    "evidence_sha256": {
+      "research/lp-dgme-pilot/arc-choices.csv": "842a0a5909a68a0ba8df918b672df1e1a81e6febc2b950f7d864d1d2463e7d04",
+      "research/lp-dgme-pilot/arc-results.json": "fd37910d0f2719e3c4326ac3a3f9a9f1e26ce6ecd3b2d66a796bf30b83c65b1c",
+      "research/lp-dgme-pilot/protocol.txt": "d8d40899b672742e831562b40216035be069cfc68e66d3bafa6d68917b577994"
+    },
+    "file": "lp-choice-r1.csv",
+    "records": 672,
+    "reference": "d8d40899b672742e831562b40216035be069cfc68e66d3bafa6d68917b577994",
+    "sha256": "0ba5158763c9971109fa848eed1290dd4875eeb9606381ee7e6430d3a859aae8",
+    "tasks": 96
+  },
+  "lp-choice-r3": {
+    "description": "Qwen3-0.6B-Base, 96 fresh four-choice ARC-Challenge questions, three training draws, rank 3",
+    "evidence_sha256": {
+      "research/lp-dgme-pilot/arc-choices.csv": "842a0a5909a68a0ba8df918b672df1e1a81e6febc2b950f7d864d1d2463e7d04",
+      "research/lp-dgme-pilot/arc-results.json": "fd37910d0f2719e3c4326ac3a3f9a9f1e26ce6ecd3b2d66a796bf30b83c65b1c",
+      "research/lp-dgme-pilot/protocol.txt": "d8d40899b672742e831562b40216035be069cfc68e66d3bafa6d68917b577994"
+    },
+    "file": "lp-choice-r3.csv",
+    "records": 672,
+    "reference": "d8d40899b672742e831562b40216035be069cfc68e66d3bafa6d68917b577994",
+    "sha256": "5a020ed69a72e5b382e193897343f14e7a83be7dcbcb8660eb965495fef8420a",
+    "tasks": 96
+  },
+  "lp-code": {
+    "description": "Qwen3-0.6B-Base, eight held-out Python functions, single training draw, rank ceiling eight",
+    "evidence_sha256": {
+      "research/lp-dgme-generation/protocol.json": "a54dadc49287af19d651f793048a710b883983a97e0d1be44aeeabfcddc53b35",
+      "research/lp-dgme-generation/results.json": "a61fd4ded84bafa192e1578f159e9ce5c3f84c3433b3bd942b0f22c7694fea32"
+    },
+    "file": "lp-code.csv",
+    "records": 24,
+    "reference": "a54dadc49287af19d651f793048a710b883983a97e0d1be44aeeabfcddc53b35",
+    "sha256": "7f9a27579f14eee2dbf4e9d43dbbc289bf77029bacba3984cffea88257b35c33",
+    "tasks": 8
+  },
+  "lp-size-r3": {
+    "description": "Qwen3-0.6B-Base, 96 fresh four-choice ARC-Challenge questions, three training draws, rank 3",
+    "evidence_sha256": {
+      "research/lp-dgme-pilot/scale-choices.csv": "800fcf616a66afcde363c23104be6df64d7407a7091bc071fb20bb1f1e14ddd9",
+      "research/lp-dgme-pilot/scale-protocol.txt": "66a34673e59ddf450d21168fefd804e3e87b0877236e8549f5d5b4d17ed34c62",
+      "research/lp-dgme-pilot/scale-results.json": "006381b8d3534a13fe37c3839ce751d22aa819f5817e81d88e6b12a39ae51624"
+    },
+    "file": "lp-size-r3.csv",
+    "records": 960,
+    "reference": "66a34673e59ddf450d21168fefd804e3e87b0877236e8549f5d5b4d17ed34c62",
+    "sha256": "4ca2c8e9f382713c055f4812c9bc1928a3c2a515f90250e132762b0ff4a5e5b1",
+    "tasks": 96
+  },
+  "private-code": {
+    "description": "35B, 128 private Python functions, three training draws",
+    "evidence_sha256": {
+      "work/matched-original/private-2048/export/complete.json": "17612ae33948e23191fec9524ab369ed744f0ac810d506697783ad57e3a6c5bc",
+      "work/matched-original/private-2048/kit/protocol.json": "1d67d7c7139c891f935402dee7d511672b1cd9e0756eed109f96b8e3002038d9",
+      "work/matched-original/private-2048/scored/paired-tasks.csv": "b7c488c50644d1fbbd74045e977e21f5bd110ec8e1be857bfd91a4917a568363",
+      "work/matched-original/private-2048/scored/summary.json": "695675230d034f3a4545b4848d74fe88b910b921759a00d9a4816e1ca8cbdecc"
+    },
+    "file": "private-code.csv",
+    "records": 3584,
+    "reference": "1d67d7c7139c891f935402dee7d511672b1cd9e0756eed109f96b8e3002038d9",
+    "sha256": "565ee184e320f22c42e333ed407d754ab7dbdb4f4d96b2b78c0f4e4d3bf428c4",
+    "tasks": 128
+  },
+  "private-short": {
+    "description": "35B, the same 128 private programs and three draws at 256 steps, rank eight and sixteen",
+    "evidence_sha256": {
+      "work/matched-original/short/export/complete.json": "401b672f2ac9fb58090a89145a78e02c211e06fa4cce015d0730cfe44c3d8402",
+      "work/matched-original/short/kit/protocol.json": "df8eaf585479e03d9cdbe70efcec7185d7322e5360101bc1ee0c64ea8a278561",
+      "work/matched-original/short/scored/paired-tasks.csv": "a744da52bb1625c0d89b73676e4e8674b4b557b9395c00a81f85f1995494c605",
+      "work/matched-original/short/scored/summary.json": "07fffaf3184a80caaf6cc4c0ca48a6786db97f05669d47c66db50749a93b38bc"
+    },
+    "file": "private-short.csv",
+    "records": 1664,
+    "reference": "df8eaf585479e03d9cdbe70efcec7185d7322e5360101bc1ee0c64ea8a278561",
+    "sha256": "7cb42763a21d079b57765ff424f5b9f8c7594f2d02d507f370bd0c690d6e6ce9",
+    "tasks": 128
+  },
+  "public-code": {
+    "description": "35B, 64 public Python functions, one training draw",
+    "evidence_sha256": {
+      "work/matched-original/public-budget/export/complete.json": "22a80adf009879832a9c24bf0ab520208d4c16fc4db69cfe370c5695b2274deb",
+      "work/matched-original/public-budget/kit/protocol.json": "123f523a070da67bbc15cf2ecd45702fd4fd62b29378fabaee0a176712cc2acb",
+      "work/matched-original/public-budget/scored/paired-tasks.csv": "5627ca65b18246c92976b7845d5ef82a2d5ddb64c66ec192dec5f115edf1407a",
+      "work/matched-original/public-budget/scored/summary.json": "4355ae37944e5750bd41f54ef8e06ea9a12d6fe2e0eb3db8215365a568d7812c"
+    },
+    "file": "public-code.csv",
+    "records": 960,
+    "reference": "123f523a070da67bbc15cf2ecd45702fd4fd62b29378fabaee0a176712cc2acb",
+    "sha256": "f721372295fc2f09c5f25fca79c74c04803e0d98a2b60a9351e8bdf9de602477",
+    "tasks": 64
+  },
+  "rank-budget": {
+    "description": "35B, the 16 functions from Table A2, fixed weights at four decoding limits",
+    "evidence_sha256": {
+      "research/dgme-rank-sweep-35b/generation-scores.csv": "5bcf1b73004f90f182aac32fdc60cff8d0312a1f19bdc9ae4b8af32021fb7fdd",
+      "work/a2-budget-followup/export/complete.json": "8b65274b92e4bd39814c3bf6b03623400487beb2e39e9faeea91ccad938eaa7e",
+      "work/a2-budget-followup/manifest.json": "c33c6e1da9935579808434a1f88e328bd5d44e632415b829042fd041cd048c04",
+      "work/a2-budget-followup/scored/rows.json": "21c11620c4ffc43f7d95c2abcbcd60ca1586278304667885e8ef0e8b68c54be9",
+      "work/a2-budget-followup/scored/summary.json": "2a59421debc27a38d03c5d08b9c7947c8b7c3037a9d0b26a7fd5f0d988936069"
+    },
+    "file": "rank-budget.csv",
+    "records": 320,
+    "reference": "c33c6e1da9935579808434a1f88e328bd5d44e632415b829042fd041cd048c04",
+    "sha256": "e920cdd3fdf96b4338221f5b81ba1a1c7f75ac219b7827f78a45f5e85a477a36",
+    "tasks": 16
+  }
+}

@@ -1,0 +1,176 @@
+"""Qualify untouched public test programs against two pinned implementations in isolated CPython."""
+import ast
+from collections import Counter
+import gzip
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import sys
+import textwrap
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+from study24.long_decode.training_reference_check import upstream
+from study24.scale_coding import prepare, stress
+from study24.confirmation.grading import isolate
+from study24.confirmation.train_data import prepare as training_prepare
+# The frozen train-data module imports its adjacent implementation by its original script name.
+_saved_prepare = sys.modules.get('prepare')
+sys.modules['prepare'] = training_prepare
+try:
+    from study24.confirmation.train_data import overlap
+finally:
+    if _saved_prepare is None:
+        del sys.modules['prepare']
+    else:
+        sys.modules['prepare'] = _saved_prepare
+
+OUT=ROOT/'work/final-batch/analysis-only'
+T=ROOT/'work/scale-coding/sources'
+SEED='dgme-final-fresh-functions-v1'
+# Collapse near-equivalent contracts and formula substitutions before sampling any model.
+GROUPS={
+'fixed_perimeter':[17,139,171], 'solid_volume':[14,82,234,276,312], 'surface_area':[85,233,266,441],
+'polygon_sequence':[80,86,135,279], 'sort_flat':[71,141,428], 'linear_search':[119,280,405],
+'all_unique':[19,281,394], 'count_value':[168,172,250,446], 'power_two_neighbor':[167,388],
+'extrema_scalar':[227,309,404,410,418,457], 'max_product_tuple':[120,409],
+'power_series':[162,267,271,287,422], 'elementwise_arithmetic':[106,261,273,445,470],
+'extract_coordinate':[272,413,424], 'parity_filter':[412,426], 'max_pair_product':[415,468],
+'flat_to_mapping':[391], 'regex_quantifier':[283,285], 'split_at_position':[262,265],
+'frequency_counter':[88,130], 'binary_aggregate':[137,406], 'flat_add':[126,133,170],
+}
+GROUP_FOR={n:g for g,ids in GROUPS.items() for n in ids}
+
+
+def h(*values):
+    return hashlib.sha256(json.dumps([SEED,*values],sort_keys=True).encode()).hexdigest()
+
+
+def write(path,data):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    b=(json.dumps(data,sort_keys=True,indent=2,ensure_ascii=True,allow_nan=False)+'\n').encode()
+    if path.exists() and path.read_bytes()!=b:raise ValueError(f'Inconsistent immutable fixture {path.name}')
+    path.write_bytes(b)
+
+
+def name_key(n,entry):
+    return GROUP_FOR.get(n, 'entry_'+prepare.norm_name(entry))
+
+
+def match(a,b,atol=0.0):
+    # Standard exact equality for structured values, with numeric tolerance only when registered.
+    if isinstance(a,float) or isinstance(b,float):
+        return type(a) in (float,int) and type(b) in (float,int) and math.isclose(a,b,rel_tol=1e-6,abs_tol=max(1e-9,atol))
+    if type(a) in (list,tuple) and type(b)==type(a):
+        return len(a)==len(b) and all(match(x,y,atol) for x,y in zip(a,b))
+    if type(a) is dict and type(b) is dict:
+        return a.keys()==b.keys() and all(match(a[k],b[k],atol) for k in a)
+    return type(a)==type(b) and a==b
+
+
+def reference_source(row):
+    e=row['entry_point']
+    return row['canonical_solution'],e
+
+
+def qualify(n,r,s,deser):
+    name=r['entry_point']
+    orig=s['code']; canon=r['canonical_solution']
+    tests=s['test_list']; setup='\n'.join(s['test_imports'])
+    if len(tests)<2:raise ValueError('too_few_base_tests')
+    # Both original assertions and the trusted AST-based plan must work on this entry point.
+    try:
+        shown=isolate.assertion_plan(tests,name,setup)
+    except Exception as exc:raise ValueError('unsupported_base_assertion') from exc
+    if not all(isolate.assertions(orig,name,tests,setup)) or not all(isolate.assertions(canon,name,tests,setup)):
+        raise ValueError('source_fails_original_assertion')
+    base={stress.size_and_key(list(args))[1] for args,kwargs in shown[1] if not kwargs}
+    candidates={}
+    for i,args in enumerate(deser(r['task_id'],r['plus_input'])):
+        try:size,key=stress.size_and_key(args)
+        except (ValueError,TypeError,OverflowError):continue
+        if key not in base and size<=4096:candidates.setdefault(key,i)
+    if len(candidates)<8:raise ValueError('too_few_distinct_augmented_inputs')
+    chosen=sorted(candidates,key=lambda k:h('augmented',n,k))[:24]
+    args=[deser(r['task_id'],[r['plus_input'][candidates[k]]])[0] for k in chosen]
+    oa=stress.evaluate(orig,name,args);ob=stress.evaluate(canon,name,args)
+    cases=[]
+    for a,(ok,x),(other,y) in zip(args,oa,ob):
+        if ok!='ok' or other!='ok':raise ValueError('bounded_reference_evaluation_failed')
+        if not match(x,y,r['atol']):raise ValueError('disagreeing_reference_outputs')
+        if len(json.dumps(isolate.pack(x)))>65536:raise ValueError('reference_output_too_large')
+        cases.append({'args':isolate.pack(a),'expected':isolate.pack(x)})
+    mutants=[]
+    for label,mutant in prepare.mutation(canon,name):
+        if mutant==canon:continue
+        if not all(isolate.assertions(mutant,name,tests,setup)):
+            mutants.append(label);break
+        if len(mutants)==0:
+            got=stress.evaluate(mutant,name,args[:4])
+            if any(k!='ok' or not match(value,ob[i][1],r['atol']) for i,(k,value) in enumerate(got)):
+                mutants.append(label);break
+    if not mutants:
+        raise ValueError('no_killed_mutant')
+    tree=ast.parse(canon)
+    fn=next(f for f in tree.body if isinstance(f,ast.FunctionDef) and f.name==name)
+    sig=name+'('+ast.unparse(fn.args)+')'
+    prompt=f'Write a Python function with signature {sig}. Return only complete Python code. Use the Python standard library.\n\n'+s['prompt'].strip()
+    return {'id':f'mbpp-{n}','family_id':'public-'+name_key(n,name),'stratum':'public','entry_point':name,'prompt':prompt}, {
+        'base_tests':tests,'test_imports':setup,'cases':cases,'atol':float(r['atol']),
+        'official_input_indices':[candidates[k] for k in chosen],
+        'references_byte_identical':orig.strip()==canon.strip(),
+        'reference_shas':[hashlib.sha256(v.encode()).hexdigest() for v in (orig,canon)],
+        'mutation_caught':mutants[0],
+    }
+
+
+def main():
+    base_path=T/'sanitized-test.json';plus_path=T/'MbppPlus-v0.2.0.jsonl.gz'
+    src_pins=json.loads((ROOT/'work/scale-coding/panel-manifest.json').read_bytes())['source_pins']
+    assert prepare.sha(base_path.read_bytes())==src_pins['sanitized-test.json'] and prepare.sha(plus_path.read_bytes())==prepare.PLUS_SHA
+    S={int(r['task_id']):r for r in json.loads(base_path.read_bytes())}
+    R={int(r['task_id'].split('/')[1]):r for r in map(json.loads,gzip.open(plus_path,'rt'))}
+    old,pins=prepare.old_rosters()
+    earlier=ROOT/'work/scale-coding/panel.json';pins[str(earlier.relative_to(ROOT))]=prepare.sha(earlier.read_bytes())
+    closed={int(r['id'].split('-')[1]) for r in json.loads(earlier.read_bytes())['programs']}
+    prior_refs=[(r['source'],r['id'],r['ast'],r['words']) for r in [*overlap.private(ROOT/'study24/confirmation/private_data'),
+                    *overlap.external(ROOT/'work/confirmation64/private/HumanEvalPlus-v0.1.10.jsonl.gz')]]
+    for n in sorted(closed):
+        entry=R[n]['entry_point'];old.append((f'mbpp-{n}',prepare.norm_name(entry),prepare.tokens(S[n]['prompt']),
+                                         prepare.body_fingerprint(R[n]['canonical_solution'],entry)))
+    for f in [*(ROOT/'work/four-view-code-20261207/public').glob('*.json'),ROOT/'work/code-margin-20261207/public/blind.json']:
+        pins[str(f.relative_to(ROOT))]=prepare.sha(f.read_bytes())
+        for row in json.loads(f.read_bytes())['programs']:
+            concept=row.get('family','')
+            old.append((row['id'],prepare.norm_name(concept),prepare.tokens(row['prompt']),None))
+    seen=list(old); used={name_key(n,R[n]['entry_point']) for n in closed};records={};reasons={}
+    deser,special,_=upstream()
+    out=OUT/'public-qualified';out.mkdir(parents=True,exist_ok=True)
+    for n in sorted((S.keys()&R.keys())-closed,key=lambda n:h('public-roster',n)):
+        r=R[n];s=S[n]
+        try:
+            if r['entry_point'] in special:raise ValueError('special_ambiguous_output_contract')
+            concept=name_key(n,r['entry_point'])
+            if concept in used:raise ValueError('same_operation_family')
+            try:_,identity=prepare.inspect_overlap(r,s,seen)
+            except ValueError:raise ValueError('prior_or_within_panel_overlap')
+            x=overlap.mark(str(n),s['prompt'],r['canonical_solution'],r['entry_point'],'candidate')
+            for _,_,prior_ast,prior_words in prior_refs:
+                sim=[overlap.jaccard(a,b) for a,b in zip(x['words'],prior_words)]
+                if x['ast']==prior_ast or sim[0]>=.65 or sim[1]>=.45 or sim[2]>=.35:
+                    raise ValueError('old_private_or_humaneval_neighbor')
+            target=out/(str(n)+'.json')
+            if target.is_file():row,data=json.loads(target.read_bytes())
+            else:
+                row,data=qualify(n,r,s,deser)
+                write(target,[row,data])
+            seen.append(identity);used.add(concept)
+            records[str(n)]=row['family_id']
+        except (ValueError,TypeError,KeyError,OverflowError,SyntaxError,StopIteration) as exc:
+            reasons[str(n)]=str(exc)[:115]
+    write(OUT/'public-inventory.json',{'prior_file_sha256':pins,'base_sha256':src_pins['sanitized-test.json'],'plus_sha256':prepare.PLUS_SHA,
+        'candidate_count':len(S.keys()&R.keys()),'earlier_64':len(closed),'qualified':records,'exclusions':reasons})
+    print('Public qualification:',len(records),'of',len(records)+len(reasons),Counter(reasons.values()),flush=True)
+if __name__=='__main__':main()

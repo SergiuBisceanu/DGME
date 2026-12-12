@@ -1,0 +1,126 @@
+{
+  "_adapter_hook": {
+    "file": "rank8_lora.py",
+    "original_sha256": "37b94b4d03122cce1c50fea8b4dc429086bb4e56464aa021020224ff1bdc5f11"
+  },
+  "_copy_optimizer": {
+    "file": "rank8_lora.py",
+    "original_sha256": "37b94b4d03122cce1c50fea8b4dc429086bb4e56464aa021020224ff1bdc5f11"
+  },
+  "_eval": {
+    "file": "fit.py",
+    "original_sha256": "0ba5c824ae72f778446e047b034b21c4349368c136512125c057f599835fcefb"
+  },
+  "_fitting_mode": {
+    "file": "rank8_lora.py",
+    "original_sha256": "37b94b4d03122cce1c50fea8b4dc429086bb4e56464aa021020224ff1bdc5f11"
+  },
+  "_positions": {
+    "file": "fit.py",
+    "original_sha256": "0ba5c824ae72f778446e047b034b21c4349368c136512125c057f599835fcefb"
+  },
+  "_restore_checkpointing": {
+    "file": "rank8_lora.py",
+    "original_sha256": "37b94b4d03122cce1c50fea8b4dc429086bb4e56464aa021020224ff1bdc5f11"
+  },
+  "_restore_grad": {
+    "file": "rank8_lora.py",
+    "original_sha256": "37b94b4d03122cce1c50fea8b4dc429086bb4e56464aa021020224ff1bdc5f11"
+  },
+  "_restore_training": {
+    "file": "rank8_lora.py",
+    "original_sha256": "37b94b4d03122cce1c50fea8b4dc429086bb4e56464aa021020224ff1bdc5f11"
+  },
+  "_sites": {
+    "file": "fit.py",
+    "original_sha256": "0ba5c824ae72f778446e047b034b21c4349368c136512125c057f599835fcefb"
+  },
+  "_text": {
+    "file": "rank8_lora.py",
+    "original_sha256": "37b94b4d03122cce1c50fea8b4dc429086bb4e56464aa021020224ff1bdc5f11"
+  },
+  "_tokens": {
+    "file": "fit.py",
+    "original_sha256": "0ba5c824ae72f778446e047b034b21c4349368c136512125c057f599835fcefb"
+  },
+  "atomic": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "bind": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "canonical": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "collect": {
+    "file": "fit.py",
+    "original_sha256": "0ba5c824ae72f778446e047b034b21c4349368c136512125c057f599835fcefb"
+  },
+  "digest": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "eos_set": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "fit_all": {
+    "file": "native.py",
+    "original_sha256": "06a74c32fc86047cb0f544a459ae5dd571b52464901eb51614be11a7f8cd2d3c"
+  },
+  "fit_ce": {
+    "file": "worker64.py",
+    "original_sha256": "554c6cb0cbd2d26dee528c481dd77d67ba617091f48429c46792c6d6b395bb69"
+  },
+  "fit_dgme": {
+    "file": "native.py",
+    "original_sha256": "06a74c32fc86047cb0f544a459ae5dd571b52464901eb51614be11a7f8cd2d3c"
+  },
+  "generate": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "merged": {
+    "file": "fit.py",
+    "original_sha256": "0ba5c824ae72f778446e047b034b21c4349368c136512125c057f599835fcefb"
+  },
+  "read": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "refresh.py": {
+    "file": "refresh.py",
+    "original_sha256": "bbb12b7537fc177c68e14f4f9e8523d8c70cae30f2d669332a611a77eeeaa83a"
+  },
+  "require": {
+    "file": "worker64.py",
+    "original_sha256": "554c6cb0cbd2d26dee528c481dd77d67ba617091f48429c46792c6d6b395bb69"
+  },
+  "save": {
+    "file": "worker.py",
+    "original_sha256": "5291cf1e064b4b049b1ab74ad809ab76cb44b4b70235e74c2a517e1790d5c4e5"
+  },
+  "select": {
+    "file": "fit.py",
+    "original_sha256": "0ba5c824ae72f778446e047b034b21c4349368c136512125c057f599835fcefb"
+  },
+  "solve": {
+    "file": "spectral64.py",
+    "original_sha256": "8f890ea3085318b999145d3850483f5828ecfab6bb4efde93dff3a2da88759ef"
+  },
+  "solver.py": {
+    "file": "solver.py",
+    "original_sha256": "f8dcd7218cdd78bed88351fe260ec709a201cb7262397bee6897abf4dd230b24"
+  },
+  "source_check": {
+    "file": "bench_grade.py",
+    "original_sha256": "e18c662d40cb136ee55dddbb7aa0c8610c894aaebd212628e22a29d603d4d28e"
+  },
+  "step.py": {
+    "file": "step.py",
+    "original_sha256": "750a2914afbbd428e6481a77e3f90719241234d622fd4a5ebc1416d65cedef1b"
+  }
+}

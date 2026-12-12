@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use DGME or the benchmark results, please cite the accompanying paper."
+type: software
+title: "DGME — Donor-guided margin editing"
+version: "0.5.1"
+authors:
+  - family-names: Bîsceanu
+    given-names: Sergiu Alexandru
+preferred-citation:
+  type: unpublished
+  title: "Donor-guided margin editing"
+  authors:
+    - family-names: Bîsceanu
+      given-names: Sergiu Alexandru
+  year: 2026
+  notes: "Research manuscript distributed with the DGME reference implementation."

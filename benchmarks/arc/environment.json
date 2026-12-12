@@ -1,0 +1,15 @@
+{
+  "device": "CPU",
+  "factors_sha256": "2b8c4a6af3b5d5e74b1191f24e4daa027e94aab2e8684bbef339177dd43ea853",
+  "model_dtype": "float32",
+  "numpy": "2.4.6",
+  "pyarrow": "26.0.1",
+  "python": "3.11.18",
+  "safetensors": "0.8.0",
+  "scipy": "1.17.1",
+  "solve_dtype": "float64",
+  "threads": 4,
+  "tokenizers": "0.22.2",
+  "torch": "2.6.0",
+  "transformers": "4.57.6"
+}

@@ -1,0 +1,255 @@
+{
+  "bootstrap_seed": 2026121007,
+  "draws": [
+    "914137",
+    "914143",
+    "914149"
+  ],
+  "evidence_sha256": {
+    "cold_regrade": "6793f5917f9519260125104644dd91100de96e92a643a93065006ac4cb541814",
+    "inference_protocol": "1328561ad81274725086a10e7cf8935a0edb37b652e0df95e5f3a082f25494bb",
+    "native_inventory": "da2abe9631f7c76fbc36d259e8ea8715efe51137fa409c9875c76c83940533f2",
+    "original_ledger": "c8ad16e6712eee38211ec481750f6648cdfb1451f52f89cc159a017edc3ad3cd",
+    "registered_summary": "e740db41445bf7ab179672865df220091a3705ff837ccacbec8f34029d14130c",
+    "verified_export": "d071f0f220c0da93a2be56b8a739035347e9b0f7c7915b71ae4d5c99e97312cb"
+  },
+  "expected": {
+    "2048": {
+      "arms": {
+        "dgme16": {
+          "denominator": 48,
+          "passed": 41,
+          "per_draw": {
+            "914137": 14,
+            "914143": 13,
+            "914149": 14
+          }
+        },
+        "rival_dgme16": {
+          "denominator": 48,
+          "passed": 42,
+          "per_draw": {
+            "914137": 14,
+            "914143": 12,
+            "914149": 16
+          }
+        },
+        "site_lora16": {
+          "denominator": 48,
+          "passed": 39,
+          "per_draw": {
+            "914137": 13,
+            "914143": 12,
+            "914149": 14
+          }
+        }
+      },
+      "contrasts": {
+        "dgme16-minus-site_lora16": {
+          "confidence_percent": 95.0,
+          "delta_pp": 4.166666666666666,
+          "first_only": 5,
+          "interval_pp": [
+            -2.083333333333333,
+            10.416666666666666
+          ],
+          "second_only": 3
+        },
+        "rival_dgme16-minus-dgme16": {
+          "confidence_percent": 97.5,
+          "delta_pp": 2.083333333333333,
+          "first_only": 3,
+          "interval_pp": [
+            -8.333333333333332,
+            12.5
+          ],
+          "second_only": 2
+        },
+        "rival_dgme16-minus-site_lora16": {
+          "confidence_percent": 97.5,
+          "delta_pp": 6.25,
+          "first_only": 6,
+          "interval_pp": [
+            -8.333333333333332,
+            22.916666666666664
+          ],
+          "second_only": 3
+        }
+      }
+    },
+    "512": {
+      "arms": {
+        "dgme16": {
+          "denominator": 48,
+          "passed": 32,
+          "per_draw": {
+            "914137": 12,
+            "914143": 10,
+            "914149": 10
+          }
+        },
+        "rival_dgme16": {
+          "denominator": 48,
+          "passed": 33,
+          "per_draw": {
+            "914137": 11,
+            "914143": 11,
+            "914149": 11
+          }
+        },
+        "site_lora16": {
+          "denominator": 48,
+          "passed": 33,
+          "per_draw": {
+            "914137": 11,
+            "914143": 11,
+            "914149": 11
+          }
+        }
+      },
+      "contrasts": {
+        "dgme16-minus-site_lora16": {
+          "confidence_percent": 95.0,
+          "delta_pp": -2.083333333333333,
+          "first_only": 3,
+          "interval_pp": [
+            -14.583333333333332,
+            10.416666666666668
+          ],
+          "second_only": 4
+        },
+        "rival_dgme16-minus-dgme16": {
+          "confidence_percent": 95.0,
+          "delta_pp": 2.083333333333333,
+          "first_only": 3,
+          "interval_pp": [
+            -6.25,
+            10.416666666666666
+          ],
+          "second_only": 2
+        },
+        "rival_dgme16-minus-site_lora16": {
+          "confidence_percent": 95.0,
+          "delta_pp": 0.0,
+          "first_only": 4,
+          "interval_pp": [
+            -18.75,
+            18.75
+          ],
+          "second_only": 4
+        }
+      }
+    }
+  },
+  "guarded_main_arm": "dgme16",
+  "ledger_sha256": "fc6e3a9a3d30b4672fd0167e6c68ef5a0727a19eebcc562799995f24e14035a1",
+  "native_fit_sha256": {
+    "914137": {
+      "dgme16": "c9acf9dcff9c064a0758ec34615fb4b7af41b76b04040196455fbc0b5c733d9c",
+      "rival_dgme16": "47ab0ae3004241a6966c7dbd9d6d37857ed497f04dd26d55468ac678e7a8b986",
+      "site_lora16": "914cb640fbe9e678fba75423ead57f4cc805d1c629c98655e1ee27e816331bca"
+    },
+    "914143": {
+      "dgme16": "9d52c8cca61de92d07019d48caf05a04dc4b3286eeb29f3b4067e7564cc383aa",
+      "rival_dgme16": "83a96130de2d6baf29a5bc4e1446faf2b04b2361b341f45da7b255723657b6a1",
+      "site_lora16": "539610c8a30e6979315cdd92b0066e8b145dc5ab6fa1551bf2f5f63ca833b5d0"
+    },
+    "914149": {
+      "dgme16": "abcac1c08f5ab257aec9f889140c814d01563c31112683820ad631f173a3455d",
+      "rival_dgme16": "9785a52657d22290f11edda0973a656d25d26a6a7cfbc9fe835e38f101039da2",
+      "site_lora16": "8c11f1f2c5b087f92ba39b9146cc7d2e9702afab0f2566012ea6e7d2bbdb8bf8"
+    }
+  },
+  "selection": {
+    "decision_sha256": "85850226c97f5561c9a255183ba22943f3329a135452aa89dbb2de4efab4c328",
+    "guarded_candidate": "dgme_a0",
+    "guarded_main_arm": "dgme16",
+    "protocol": "1328561ad81274725086a10e7cf8935a0edb37b652e0df95e5f3a082f25494bb",
+    "request_sha256": "8d846aa5244e0c7d1ead7480aef8cc8db90c28a0a2c5f7520fc72842330eec96",
+    "selected": {
+      "dgme16": "dgme_a0",
+      "rival_dgme16": "dgme_a125",
+      "site_lora16": "lora_s1125"
+    },
+    "totals": {
+      "dgme_a0": 12,
+      "dgme_a125": 12,
+      "dgme_a250": 10,
+      "lora_s100": 10,
+      "lora_s1125": 12,
+      "lora_s875": 9
+    }
+  },
+  "stratum_order": [
+    "calendar",
+    "images",
+    "accounting",
+    "formats"
+  ],
+  "tasks": [
+    {
+      "id": "ru35-rota-summary",
+      "stratum": "calendar"
+    },
+    {
+      "id": "ru35-row-drift",
+      "stratum": "images"
+    },
+    {
+      "id": "ru35-tier-charges",
+      "stratum": "accounting"
+    },
+    {
+      "id": "ru35-relative-steps",
+      "stratum": "formats"
+    },
+    {
+      "id": "ru35-stagger-holidays",
+      "stratum": "calendar"
+    },
+    {
+      "id": "ru35-exposed-ink",
+      "stratum": "images"
+    },
+    {
+      "id": "ru35-till-audit",
+      "stratum": "accounting"
+    },
+    {
+      "id": "ru35-unique-labels",
+      "stratum": "formats"
+    },
+    {
+      "id": "ru35-daypart-minutes",
+      "stratum": "calendar"
+    },
+    {
+      "id": "ru35-trim-frame",
+      "stratum": "images"
+    },
+    {
+      "id": "ru35-weighted-cents",
+      "stratum": "accounting"
+    },
+    {
+      "id": "ru35-marked-ranges",
+      "stratum": "formats"
+    },
+    {
+      "id": "ru35-cutoff-window",
+      "stratum": "calendar"
+    },
+    {
+      "id": "ru35-fold-columns",
+      "stratum": "images"
+    },
+    {
+      "id": "ru35-voucher-queue",
+      "stratum": "accounting"
+    },
+    {
+      "id": "ru35-escaped-fields",
+      "stratum": "formats"
+    }
+  ]
+}

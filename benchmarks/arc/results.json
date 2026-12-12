@@ -1,0 +1,270 @@
+{
+  "by_view": {
+    "0": {
+      "arms": {
+        "all1": {
+          "correct": [
+            120,
+            124,
+            121
+          ],
+          "gains_vs_parent": [
+            1,
+            3,
+            1
+          ],
+          "losses_vs_parent": [
+            4,
+            2,
+            3
+          ],
+          "mean_percent": 63.36805555555556
+        },
+        "all3": {
+          "correct": [
+            120,
+            126,
+            124
+          ],
+          "gains_vs_parent": [
+            1,
+            4,
+            5
+          ],
+          "losses_vs_parent": [
+            4,
+            1,
+            4
+          ],
+          "mean_percent": 64.23611111111111
+        },
+        "frozen1": {
+          "correct": [
+            122,
+            125,
+            121
+          ],
+          "gains_vs_parent": [
+            5,
+            9,
+            6
+          ],
+          "losses_vs_parent": [
+            6,
+            7,
+            8
+          ],
+          "mean_percent": 63.888888888888886
+        },
+        "frozen3": {
+          "correct": [
+            119,
+            124,
+            121
+          ],
+          "gains_vs_parent": [
+            5,
+            12,
+            7
+          ],
+          "losses_vs_parent": [
+            9,
+            11,
+            9
+          ],
+          "mean_percent": 63.19444444444444
+        },
+        "parent": {
+          "correct": [
+            123,
+            123,
+            123
+          ],
+          "gains_vs_parent": [
+            0,
+            0,
+            0
+          ],
+          "losses_vs_parent": [
+            0,
+            0,
+            0
+          ],
+          "mean_percent": 64.0625
+        }
+      },
+      "contrasts": {
+        "all1-frozen1": {
+          "difference_pp": -0.5208333333333331,
+          "paired95_pp": [
+            -2.951388888888889,
+            1.9097222222222217
+          ]
+        },
+        "all3-all1": {
+          "difference_pp": 0.8680555555555554,
+          "paired95_pp": [
+            -0.34722222222222215,
+            2.083333333333333
+          ]
+        },
+        "all3-frozen1": {
+          "difference_pp": 0.34722222222222215,
+          "paired95_pp": [
+            -2.083333333333333,
+            2.7777777777777772
+          ]
+        },
+        "all3-frozen3": {
+          "difference_pp": 1.0416666666666663,
+          "paired95_pp": [
+            -1.5624999999999998,
+            3.645833333333332
+          ]
+        },
+        "all3-parent": {
+          "difference_pp": 0.17361111111111108,
+          "paired95_pp": [
+            -1.5624999999999998,
+            2.0833333333333335
+          ]
+        }
+      }
+    },
+    "1": {
+      "arms": {
+        "all1": {
+          "correct": [
+            118,
+            118,
+            118
+          ],
+          "gains_vs_parent": [
+            8,
+            8,
+            8
+          ],
+          "losses_vs_parent": [
+            3,
+            3,
+            3
+          ],
+          "mean_percent": 61.458333333333336
+        },
+        "all3": {
+          "correct": [
+            118,
+            114,
+            114
+          ],
+          "gains_vs_parent": [
+            8,
+            7,
+            7
+          ],
+          "losses_vs_parent": [
+            3,
+            6,
+            6
+          ],
+          "mean_percent": 60.06944444444444
+        },
+        "frozen1": {
+          "correct": [
+            118,
+            116,
+            116
+          ],
+          "gains_vs_parent": [
+            12,
+            10,
+            10
+          ],
+          "losses_vs_parent": [
+            7,
+            7,
+            7
+          ],
+          "mean_percent": 60.763888888888886
+        },
+        "frozen3": {
+          "correct": [
+            117,
+            115,
+            114
+          ],
+          "gains_vs_parent": [
+            11,
+            13,
+            9
+          ],
+          "losses_vs_parent": [
+            7,
+            11,
+            8
+          ],
+          "mean_percent": 60.06944444444444
+        },
+        "parent": {
+          "correct": [
+            113,
+            113,
+            113
+          ],
+          "gains_vs_parent": [
+            0,
+            0,
+            0
+          ],
+          "losses_vs_parent": [
+            0,
+            0,
+            0
+          ],
+          "mean_percent": 58.854166666666664
+        }
+      },
+      "contrasts": {
+        "all1-frozen1": {
+          "difference_pp": 0.6944444444444445,
+          "paired95_pp": [
+            -1.3888888888888886,
+            3.125
+          ]
+        },
+        "all3-all1": {
+          "difference_pp": -1.3888888888888886,
+          "paired95_pp": [
+            -2.7777777777777772,
+            -0.34722222222222215
+          ]
+        },
+        "all3-frozen1": {
+          "difference_pp": -0.6944444444444441,
+          "paired95_pp": [
+            -3.1249999999999996,
+            1.9097222222222225
+          ]
+        },
+        "all3-frozen3": {
+          "difference_pp": 0.0,
+          "paired95_pp": [
+            -2.256944444444444,
+            2.430555555555556
+          ]
+        },
+        "all3-parent": {
+          "difference_pp": 1.2152777777777777,
+          "paired95_pp": [
+            -1.909722222222222,
+            4.340277777777778
+          ]
+        }
+      }
+    }
+  },
+  "draws": 3,
+  "families": 192,
+  "per_draw_examples": 32,
+  "score_sha256": "4905334e9b735fe704be805dfb44571c83a525ea68dc9096fce3538ef907c8ca"
+}
