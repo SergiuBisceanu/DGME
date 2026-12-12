@@ -3,7 +3,9 @@
 import argparse
 import ast
 import fcntl
+import hashlib
 import importlib.util
+import inspect
 import json
 import math
 from pathlib import Path
@@ -13,6 +15,7 @@ import tempfile
 from types import SimpleNamespace
 
 from external import (
+    audit_import_dirs,
     audit_kernel,
     audit_reference,
     link_or_verify,
@@ -39,12 +42,12 @@ ISOLATE = "study24/confirmation/grading/isolate.py"
 
 
 def audit_saved(root):
-    ledger = root / "SHA256SUMS.json"
-    if sha(ledger) != LEDGER_SHA:
+    ledger = (root / "SHA256SUMS.json").read_bytes()
+    if hashlib.sha256(ledger).hexdigest() != LEDGER_SHA:
         raise ValueError("Different 128-family export manifest")
-    for name, digest in read(ledger).items():
+    for name, digest in json.loads(ledger).items():
         path = root / name
-        if path.is_symlink() or sha(path) != digest:
+        if path.is_symlink() or not path.is_file() or sha(path) != digest:
             raise ValueError(f"Changed 128-family evidence: {name}")
 
 
@@ -130,31 +133,49 @@ def load_module(name, path):
     return module
 
 
+# This is the frozen comparator in public_tasks.source. Keep its syntax tree
+# identical so a change in the scoring rule fails before we load the grader.
+def match(a, b, atol=0.0):
+    if isinstance(a, float) or isinstance(b, float):
+        return (
+            type(a) in (float, int) and type(b) in (float, int)
+            and math.isclose(a, b, rel_tol=1e-6, abs_tol=max(1e-9, atol))
+        )
+    if type(a) in (list, tuple) and type(b) == type(a):
+        return len(a) == len(b) and all(match(x, y, atol) for x, y in zip(a, b))
+    if type(a) is dict and type(b) is dict:
+        return a.keys() == b.keys() and all(match(a[k], b[k], atol) for k in a)
+    return type(a) == type(b) and a == b
+
+
+def verify_comparator(source):
+    registered = [
+        node for node in ast.parse(source.read_bytes()).body
+        if isinstance(node, ast.FunctionDef) and node.name == "match"
+    ]
+    local = ast.parse(inspect.getsource(match)).body[0]
+    if len(registered) != 1 or ast.dump(registered[0]) != ast.dump(local):
+        raise ValueError("The comparator differs from the original scoring rule")
+
+
 def grader(analysis, receipt):
     # The original scorer imports a data-preparation module for its comparator,
     # isolated guest and timeout fallback. Load these exact registered routines
     # without invoking unrelated panel-preparation machinery or exposing any key to the model.
-    for name, h in receipt["scoring_code_sha256"].items():
-        if sha(analysis / name) != h:
+    files = receipt["scoring_code_sha256"]
+    if set(files) != {SCORER, PUBLIC, STRESS, ISOLATE}:
+        raise ValueError("Different grading dependencies")
+    audit_import_dirs(analysis, files)
+    for name, h in files.items():
+        path = analysis / name
+        if path.is_symlink() or not path.is_file() or sha(path) != h:
             raise ValueError(f"Changed original grading dependency: {name}")
-    source = analysis / PUBLIC
-    (match_function,) = [
-        node
-        for node in ast.parse(source.read_bytes()).body
-        if isinstance(node, ast.FunctionDef) and node.name == "match"
-    ]
-    namespace = {"math": math}
-    exec(
-        compile(
-            ast.Module(body=[match_function], type_ignores=[]), str(source), "exec"
-        ),
-        namespace,
-    )
+    verify_comparator(analysis / PUBLIC)
     isolate = load_module("isolate", analysis / ISOLATE)
     sys.modules["isolate"] = isolate
     stress = load_module("primary128_stress", analysis / STRESS)
     sys.modules["public_tasks"] = SimpleNamespace(
-        ROOT=analysis, match=namespace["match"], isolate=isolate, stress=stress
+        ROOT=analysis, match=match, isolate=isolate, stress=stress
     )
     return load_module("primary128_score", analysis / SCORER)
 
@@ -178,7 +199,7 @@ def score(workspace, replay, block=None):
             private / "grading-key.json",
             saved / "coding/private-grade-material/grading-key.json",
         )
-        scorer = grader(layout, read(dest / "grader-receipt.json"))
+        scorer = grader(layout, read(saved / "coding/inputs/grader-receipt.json"))
         blocks = sorted((run / "blocks").glob("*/complete.json"))
         if not blocks:
             raise ValueError("No closed four-family block in this run")

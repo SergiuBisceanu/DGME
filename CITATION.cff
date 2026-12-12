@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use DGME or the benchmark results, please cite the accompanying paper."
 type: software
 title: "DGME — Donor-guided margin editing"
-version: "0.5.2"
-date-released: 2026-12-12
+version: "0.5.3"
+date-released: "2026-12-12"
 repository-code: "https://github.com/SergiuBisceanu/DGME"
 authors:
   - family-names: Bîsceanu
@@ -15,4 +15,4 @@ preferred-citation:
     - family-names: Bîsceanu
       given-names: Sergiu Alexandru
   year: 2026
-  url: "https://github.com/SergiuBisceanu/DGME/blob/main/paper/DGME-paper.pdf"
+  url: "https://github.com/SergiuBisceanu/DGME/blob/45e92c21a694c01b08671a7fd3f8459cf55d17dc/paper/DGME-paper.pdf"

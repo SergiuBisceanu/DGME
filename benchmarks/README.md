@@ -8,7 +8,8 @@ Run these commands from the directory containing `pyproject.toml`. Use Linux or 
 | Replay paired results across private coding functions, public functions, contest problems and LP studies | [Grade-ledger analysis](../analysis/paired.py) | Bundled anonymous outcomes |
 | Regrade or refit the 48-problem external panels | [35B rival update](rival_update/README.md), [35B LoReFT](loreft/README.md), [30B routed MoE](second_moe/README.md) | For execution, the pinned external tests, tokenizer and WASI guest. For new predictions, the named checkpoint and native runtime. |
 | Repeat a complete public experiment on a CPU | [ARC-Challenge](arc/README.md) | Public, pinned ARC-Challenge, Pythia-70M and Qwen3-0.6B-Base snapshots |
-| Reproduce historical binary or private coding runs | [Binary comparison](binary.md) and the two private archive workflows below | Author-held files for the exact archived run |
+| Reproduce the original paired binary comparison | [Binary comparison](binary.md) | Bundled group counts and NumPy |
+| Check the original logits or repeat a private coding run | [Native binary outputs](binary.md) and the two private archive workflows below | Author-held files for the exact archived run |
 
 The [evidence index](paper_evidence/README.md) identifies the source for each displayed result, including tables whose timing or interval estimates survive as summary measurements. For the manuscript audit, run `python benchmarks/paper_evidence/verify.py --tex paper/DGME-paper.tex`.
 
@@ -18,7 +19,7 @@ The [48-problem routed Qwen study](second_moe/README.md) reproduces Table A7. Th
 
 ## Rival update on external Python problems
 
-The [rank-16 comparison](rival_update/README.md) contains the private pilot and the preregistered external replication. The external 35B study includes grades and refitting code for all three methods. Of those three, only ordinary DGME has archived answers for regrading. They appear in the LoReFT comparison, which reused them. The 30B study includes archived answers for all four methods. The external runner reconstructs its 48 prompts and 4,316 held-out checks from a pinned LeetCodeDataset release. Each block pairs all three methods on one problem across three new training draws. The replay script checks the reported pass counts and intervals from the exported grade ledger.
+The [rank-16 comparison](rival_update/README.md) contains the private pilot and the preregistered external replication. The [35B regrading procedure](rival_update/README.md#regrade-the-archived-35b-answers) checks all 576 archived answers, including the LoReFT comparison, under both token limits. The ordinary DGME traces are shared across the two studies. The external runner reconstructs its 48 prompts and 4,316 held-out checks from a pinned LeetCodeDataset release. Each block pairs all three methods on one problem across three new training draws. The replay script checks the reported pass counts and intervals from the exported grade ledger.
 
 ## Recorded donor, placement and NF4 comparisons
 
@@ -41,6 +42,8 @@ Each row in the [evidence directory](evidence/) records one anonymous task, meth
 The analysis checks the ledger digest, complete method-by-task coverage and termination records. Verifying the original execution verdicts requires the private cases. With access to the completed study tree, `python analysis/check_sources.py --source-root SOURCE` compares the published effects and intervals with their original summaries. `analysis/export_grades.py --source-root SOURCE --output DIRECTORY` rebuilds the anonymous ledgers. The [manifest](evidence/manifest.json) records the source paths and hashes.
 
 ## External 35B contest benchmark
+
+Use a fresh workspace writable only by you. These optional historical runners load Python modules from authenticated archives. The checks reject extra modules, cached bytecode and redirected import directories. If an earlier run left caches behind, prepare a new workspace from the registered archive. See [Safe execution](../SECURITY.md).
 
 The complete author archive `DGME-35B-external-coding-complete-private.zip` supplies the exact inputs, corrected reference programs, frozen donor selections, executable tests, WASI interpreter, study registration and original numerical routines. The archive is a separate access requirement. The released scripts contain no test fixtures or model weights. Obtain access to the archive to reproduce the registered comparison. Its SHA-256 is `465a63ef72ebc58cdd1d63a5b94d36f8e2138972f73b2a366d48a5e6d0d6baf7`.
 
@@ -76,24 +79,6 @@ New data go in `run/fresh/`, separately from the evidence in `run/reference/`. A
 
 The first matched block has four problems. Later blocks have four if measured first-block generation totals at most 720 seconds, and two otherwise. Each closed block contains an unedited prediction and both draws of every fitted method for every problem. The registration, model configuration and version/timing records can be inspected under `reference/work/external35b/`.
 
-## Optional checks with the original evidence archive
-
-The commands in this section require the author’s historical study checkout. That checkout includes earlier analysis scripts, private inputs and run logs. For a self-contained verification of the released results, use the [manuscript checks](paper_evidence/README.md). Only run the following scripts on a trusted original checkout.
-
-```sh
-python -m pip install -r /path/to/evidence/requirements.txt
-python benchmarks/paper.py --repo /path/to/evidence
-```
-
-| Profile | Evidence checked |
-| --- | --- |
-| `binary` | Dense and MoE sequential edits, mixed cues, continuation and historical fit plans |
-| `coding` | 64-family confirmation, extended decoding, reference scaling, the 128-family study, rank and dose sweeps, training draws |
-| `transfer` | Four-way choices, HumanEval transfer, IFEval and compressed-model healing |
-| `decoding` | Repetition, first differing tokens, early stopping and measured time limits |
-
-Use `--study coding` to run a single profile. Each historical script checks the released evidence at its recorded granularity. For example, anonymous pass flags reproduce paired comparisons on the private coding families. New model fits or the execution of the confidential programs require the original training and grading inputs. The external procedure above includes those inputs in its authenticated private archive.
-
 ## Repeat the mixed study of 59 public and 69 private functions
 
 This is the mixed panel used in the rank-one repetition analysis. Table 1 covers a separate set of 128 private functions. Run `python analysis/paired.py --study private-code` to reproduce Table 1 from this checkout.
@@ -112,4 +97,4 @@ python benchmarks/primary128.py score --workspace run
 
 `regrade` executes the saved programs and requires every graded row and block receipt to match the original, including partial-credit case counts at all four token budgets. Omit `--block` to regrade all 768 saved programs. `run` starts from the original weights, executes the archived native fitting and generation code and records fresh responses in `run/primary128/fresh/export/`. Each block can be graded as soon as its six states close. The terminal prints pass counts for each model, and `fresh/grading/grades/block-*.jsonl` contains the individual evaluations. The original allowance is 23 hours 50 minutes, including a 90-minute reserve for scoring and export. Restarting uses its original deadline and checkpoint directory. Allocate separate windows when repeating the two studies.
 
-For the original eight-task binary comparison, see the [binary benchmark guide](binary.md). Run `python benchmarks/binary.py ARCHIVE` on the retained binary evidence tree.
+For the original eight-task binary comparison, run `python benchmarks/binary.py`. The [binary benchmark guide](binary.md) describes the optional check against archived logits.

@@ -68,10 +68,11 @@ For a model checkpoint, install the native dependencies with `python -m pip inst
 
 ## Reproduce the results
 
-Run these commands on CPU from the source checkout. They read the benchmark records included here. The first prints the paired differences and uncertainty intervals for Table 1. The next three replay the 35B same-site and LoReFT comparisons and the 30B replication.
+Run these commands on CPU from the source checkout. They read the benchmark records included here. The first command reports the paired differences and uncertainty intervals for Table 1. The second reconstructs the original binary comparison from grouped counts. The remaining commands replay the 35B and 30B Python results.
 
 ```sh
 python analysis/paired.py --study private-code
+python benchmarks/binary.py
 python benchmarks/rival_update/replay.py external
 python benchmarks/loreft/replay.py
 python benchmarks/second_moe/replay.py
@@ -87,7 +88,11 @@ python benchmarks/second_moe/replay.py
 | A complete small-model fit and evaluation on CPU | [Public ARC-Challenge protocol](benchmarks/arc/README.md) |
 | All other panels, including transfer and constrained updates | [Benchmark directory](benchmarks/README.md) · [Table and figure index](benchmarks/paper_evidence/README.md) |
 
-The companion includes per-problem grades for paired analysis. The public LeetCode evaluation uses 4,316 scoring cases across the 48 problems. Its reproduction guides identify the pinned public inputs needed to execute the generated code. Regrading the private problems requires the author’s fixtures. The evidence index distinguishes results reconstructed from individual outcomes from historical measurements available in aggregate. The [reference-program audit](benchmarks/rival_update/README.md#reference-program-checks) records the affected training draws for one MBPP reference with an overly narrow input assumption.
+The public 48-problem benchmark includes **576 answers from the 35B** and **480 from the 30B**. Each answer is stored as a sequence of token IDs. Run `python benchmarks/regrade_35b.py` to check the four 35B methods against the recorded grades without executing any generated code. To run the programs against all 4,316 test cases, follow the [35B](benchmarks/rival_update/README.md#regrade-the-archived-35b-answers) or [30B](benchmarks/second_moe/README.md#regrade-the-480-generated-answers) instructions. Both use a separate WebAssembly runtime.
+
+The private coding panels include per-problem grades for paired analysis. Running those programs again requires the author's fixtures. The [evidence index](benchmarks/paper_evidence/README.md) lists which results can be reconstructed and which survive as summary statistics. The [reference-program audit](benchmarks/rival_update/README.md#reference-program-checks) records the affected training draws for one MBPP reference with an overly narrow input assumption.
+
+Read [Safe execution](SECURITY.md) before running downloaded models, archives or generated programs.
 
 ## Test the installation
 

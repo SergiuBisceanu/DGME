@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "donor-guided-margin-editing"
-version = "0.5.2"
+version = "0.5.3"
 description = "Reference implementation of donor-guided margin editing"
 readme = "README.md"
 license = "LicenseRef-DGME-All-Rights-Reserved"

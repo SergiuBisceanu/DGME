@@ -3,12 +3,11 @@
 import argparse
 import json
 import math
-from functools import lru_cache
-from itertools import product
 from pathlib import Path
 
 import numpy as np
-from registration import ARMS, registered, require, sha, shared_metadata
+from registration import ARMS, registered, require, shared_metadata
+from trace_checks import CAPS, score, trace_index
 
 
 def summarize(tables, evidence):
@@ -54,11 +53,6 @@ def summarize(tables, evidence):
 
 def regrade(fixtures_path, tokenizer_file, wasi_dir, traces, replacement=None):
     """Run pinned decoded traces against every registered case in the original grader."""
-    import guest
-    from grading import source_check
-    from inputs import canonical
-    from tokenizers import Tokenizer
-
     stored = registered("outcomes.json")
     spec = registered("protocol.json")
     tasks, draws = stored["problems"], stored["training_draws"]
@@ -67,71 +61,19 @@ def regrade(fixtures_path, tokenizer_file, wasi_dir, traces, replacement=None):
         [t["id"] for t in expected] == tasks and draws == spec["draws"],
         "Different registered roster",
     )
-    training = shared_metadata("training.json")
-    require(
-        sha(tokenizer_file.read_bytes()) == training["model_sha256"]["tokenizer.json"],
-        "Tokenizer changed",
-    )
-    tokenizer = Tokenizer.from_file(str(tokenizer_file))
-    vocab = tokenizer.get_vocab_size()
-    fixtures = json.loads(fixtures_path.read_bytes())
-    require(set(fixtures) == set(tasks), "Incomplete task fixtures")
-    for t in expected:
-        fix = fixtures[t["id"]]
-        require(
-            fix["method"] == t["entry_point"]
-            and sha(canonical(fix["cases"])) == t["cases_sha256"],
-            "Different tests for " + t["id"],
-        )
-    guest.RUNTIME = wasi_dir.resolve()
-    guest.machine.cache_clear()
-    guest.machine()
-    index = {(r["task"], r["draw"], r["arm"]): r for r in traces}
-    require(
-        len(index) == len(traces) and set(index) == set(product(tasks, draws, ARMS)),
-        "Incomplete traces",
-    )
-
-    @lru_cache(maxsize=576)
-    def grade(task, source):
-        f = fixtures[task]
-        return int(source_check(source, f["method"], f["cases"])["passed"])
-
+    records = trace_index(traces, tasks, draws, ARMS)
+    tokenizer_sha = shared_metadata("training.json")["model_sha256"]["tokenizer.json"]
+    verdicts = score(records, expected, fixtures_path, tokenizer_file, wasi_dir, tokenizer_sha)
     grades = {}
-    for arm, cap in product(ARMS, (512, 2048)):
-        matrix = []
-        for task in tasks:
-            line = []
-            for draw in draws:
-                r = index[task, draw, arm]
-                ids, steps = r["token_ids"], r["steps"]
-                valid_end = (r["stop"] == "eos" and len(ids) + 1 == steps) or (
-                    r["stop"] == "limit" and len(ids) == steps == 2048
-                )
-                require(
-                    type(steps) is int
-                    and 1 <= steps <= 2048
-                    and valid_end
-                    and all(
-                        type(t) is int and 0 <= t < vocab and t not in (248044, 248046)
-                        for t in ids
-                    ),
-                    "Malformed decoding trace",
-                )
-                line.append(
-                    grade(task, tokenizer.decode(ids[:cap], skip_special_tokens=False))
-                )
-            matrix.append(line)
-        grades[f"{arm}_{cap}"] = matrix
     for arm in ARMS:
-        if replacement and arm == "loreft16":
-            continue
-        for cap in (512, 2048):
+        for cap in CAPS:
             field = f"{arm}_{cap}"
-            require(
-                grades[field] == stored["pass_indicators"][field],
-                "Changed outcome for " + field,
-            )
+            grades[field] = [[verdicts[t, d, arm, cap] for d in draws] for t in tasks]
+            if not (replacement and arm == "loreft16"):
+                require(
+                    grades[field] == stored["pass_indicators"][field],
+                    "Changed outcome for " + field,
+                )
     return grades
 
 

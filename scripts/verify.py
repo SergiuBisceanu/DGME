@@ -56,6 +56,10 @@ def main():
     for test in ("analysis/test_repetition.py", "benchmarks/paper_evidence/test_verify.py",
                  "benchmarks/second_moe/test_replay.py"):
         run(test)
+    run("benchmarks/test_public_replay.py")
+    if os.name == "posix":  # Historical runners use fcntl for process locking.
+        run("benchmarks/test_archive_integrity.py")
+    run("benchmarks/binary.py", report=False)
     run("benchmarks/paper_evidence/verify.py", "--tex", "paper/DGME-paper.tex")
     run("benchmarks/panel_checks/verify.py", report=False)
     for replay in ("analysis/paired.py", "analysis/parent_comparison.py", "benchmarks/rival_update/replay.py",

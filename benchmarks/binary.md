@@ -1,24 +1,36 @@
 # Original binary comparison
 
-The first binary table scores each grafted model on 2,560 questions, with four successive task edits in each of two panels. The forward sequence is the reported endpoint. The original replay covers the unedited checkpoint, fixed hinge, same-site LoRA 1 and DGME 1. The [paper evidence check](paper_evidence/README.md) also covers the rival-update row. At each position the native BF16 model scores the two answer tokens. A negative first-minus-second logit margin selects the second answer. A tie selects the first.
+Tables 4 and C2 report the forward order of four successive rank-one edits on each of two panels. Each model answered 320 questions per task, 2,560 in total. The model chose the answer token with the higher logit and took the first on a tie. This replay covers the unedited model, fixed hinge, same-site LoRA 1 and ordinary DGME 1. The [paper evidence check](paper_evidence/README.md) also covers rival-update DGME.
 
-## Reproduce the table on CPU
+## Reproduce the paired comparison on CPU
 
-With NumPy installed, run the following command from the `dgme` directory. The private archive `DGME-binary-original-eight-replay-private.zip` contains the two frozen test panels, eight model prediction files and their SHA-256 manifest. The same command accepts the original `arete-replication` directory or the study kit’s `inputs/archive` directory.
+With NumPy installed, run this command from the repository root.
+
+```sh
+python benchmarks/binary.py
+```
+
+The script recomputes all four scores and the paired bootstrap intervals from [public counts](binary-counts.json). The file omits question text, identifiers, source names and individual predictions. The columns **DGME only** and **LoRA only** count questions for which exactly one of ordinary DGME and same-site LoRA was correct.
+
+| Grafted model | DGME only | LoRA only | DGME minus LoRA in percentage points | Paired 95% interval |
+|---|---:|---:|---:|---:|
+| Arete-27B | 59 | 67 | −0.31 | [−1.33, 0.65] |
+| Qwen3.6-35B-A3B | 243 | 131 | +4.38 | [2.85, 5.91] |
+| Qwen3-30B-A3B-Instruct-2507 | 194 | 113 | +3.16 | [1.55, 4.76] |
+
+Each model has eight task records in study order. For each task, `correct` stores the total for each method. The paired score of one question is +1 for a DGME-only success, −1 for a LoRA-only success and zero otherwise. Each row of `patterns` holds five integers `[n0, n1, d0, d1, count]`. The first pair gives the number of questions with each reference label in a source group. The next pair gives the summed paired score for each label. The final integer counts source groups with exactly those four values.
+
+Groups with the same four values contribute identically to a bootstrap draw. The script samples these patterns in proportion to their counts, retaining all questions from each sampled group. Where each source contributes just one question, it samples separately within each label. Each label has equal weight within a task and all eight tasks have equal weight. The 100,000 replicates use the original random streams. The intervals measure variation across evaluation sources with the fitted weights fixed.
+
+## Check the original margins
+
+Holders of the original archive can also regenerate the counts from the signed logit margins.
 
 ```sh
 python benchmarks/binary.py DGME-binary-original-eight-replay-private.zip
 ```
 
-The scorer checks all ten input hashes and verifies the question identities and labels across all arms. It returns correct answers, DGME-only and LoRA-only successes, the paired difference in percentage points, and the original 95% interval. Within each task, the bootstrap samples repeated source groups jointly and gives the two labels equal weight. Each of the eight tasks has equal weight in the final estimate. The 100,000 replicates use the study's registered random streams. These intervals describe variation across evaluation sources with the fitted edit held fixed.
-
-| Grafted model | Unedited | Fixed hinge | Same-site LoRA 1 | DGME 1 | DGME minus LoRA in percentage points |
-|---|---:|---:|---:|---:|---:|
-| Arete-27B | 2,122 | 2,252 | 2,314 | 2,306 | −0.31 |
-| Qwen3.6-35B-A3B | 1,808 | 2,086 | 2,025 | 2,137 | +4.38 |
-| Qwen3-30B-A3B-Instruct-2507 | 1,859 | 2,174 | 2,080 | 2,161 | +3.16 |
-
-We independently replayed the loose archive and the compact ZIP. Both reproduced the original counts, discordant pairs and interval endpoints for all three models.
+The optional argument also accepts the original evidence directory. The scorer checks all ten input hashes, verifies that the methods used the same questions and labels, and compares the reconstructed counts with the public file before replaying the bootstrap. This extra check requires the private inputs.
 
 ## Original native fitting programs
 

@@ -49,13 +49,35 @@ def unpack(archive, target):
         source.extractall(target)
 
 
+def audit_import_dirs(root, files):
+    """Only registered files may share a directory with imported Python code.
+
+    Checking the listed sources alone misses extra modules and cached bytecode.
+    Keep the frozen code tree read-only from Python's point of view.
+    """
+    root = root.resolve(strict=True)
+    paths = {Path(name) for name in files}
+    for folder in {p.parent for p in paths if p.suffix == ".py"}:
+        directory = root / folder
+        expected = {p.name for p in paths if p.parent == folder}
+        if (
+            directory.resolve(strict=True) != directory
+            or {p.name for p in directory.iterdir()} != expected
+        ):
+            raise ValueError(
+                f"Unexpected import directory contents: {folder}. Prepare a clean workspace."
+            )
+
+
 def audit_reference(root):
-    ledger = root / "ARCHIVE-SHA256.json"
-    if sha(ledger) != LEDGER_SHA:
+    ledger = (root / "ARCHIVE-SHA256.json").read_bytes()
+    if hashlib.sha256(ledger).hexdigest() != LEDGER_SHA:
         raise ValueError("Different evidence manifest")
-    for name, digest in read(ledger).items():
+    files = json.loads(ledger)
+    audit_import_dirs(root, files)
+    for name, digest in files.items():
         path = root / name
-        if path.is_symlink() or sha(path) != digest:
+        if path.is_symlink() or not path.is_file() or sha(path) != digest:
             raise ValueError(f"Changed evidence member: {name}")
 
 
@@ -71,9 +93,12 @@ def kernel_archive(root):
 def audit_kernel(root, kernel):
     with zipfile.ZipFile(kernel_archive(root)) as source:
         expected = set(source.namelist())
-        observed = {
-            str(p.relative_to(kernel)) for p in kernel.rglob("*") if p.is_file()
-        }
+        observed = set()
+        for path in kernel.rglob("*"):
+            if path.is_symlink():
+                raise ValueError("Unexpected symbolic link in kernel")
+            if path.is_file():
+                observed.add(str(path.relative_to(kernel)))
         if observed != expected:
             raise ValueError(
                 "Different kernel files; use a clean reproduction workspace"
@@ -107,9 +132,14 @@ def prepare(workspace, archive):
 
 
 def compute_child(workspace, checkpoint):
+    # This entry point can also be called directly. Check before adding any
+    # workspace paths to the worker's import search path.
+    sys.dont_write_bytecode = True
+    root = workspace / "reference"
+    audit_reference(root)
+    audit_kernel(root, workspace / "kernel")
     from _worker import run
 
-    root = workspace / "reference"
     run(
         root / PANEL_ROOT / "kit",
         workspace / "kernel",
@@ -218,6 +248,7 @@ def link_or_verify(target, source):
 
 
 def score_or_replay(workspace, replay, regrade=False):
+    sys.dont_write_bytecode = True
     root = workspace / "reference"
     audit_reference(root)
     recorded = root / PANEL_ROOT

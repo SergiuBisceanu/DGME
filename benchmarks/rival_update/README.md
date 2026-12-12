@@ -23,31 +23,50 @@ A block is one function, three training draws and three methods. A frozen greedy
 
 Entries count passing evaluations out of 48 on the private panel and 144 on LeetCode. At 2,048 tokens on LeetCode, ordinary DGME gained 15 passes and lost four against same-site LoRA, a difference of 7.64 percentage points (descriptive 95% interval 2.08 to 13.19). Updating the rival raised the private count by one and lowered the external count by five relative to ordinary DGME.
 
-## Reproduce the external study
+## Regrade the archived 35B answers
 
-1. Obtain `LeetCodeDataset-test.jsonl` from the pinned test split and run the input builder. It reads literal arguments and expected values from the upstream assertions, regenerates each prompt and checks every problem's prompt and case digest. Keep `grading/fixtures.json` on the grading machine. Only `prompts.json` goes to the inference machine. [LeetCodeDataset source](https://huggingface.co/datasets/newfacade/LeetCodeDataset/tree/215604aeed660029df7de2fea5a4d7b6ed476a08)
+This study and the LoReFT comparison share 48 problems, three training draws and the same ordinary DGME answers. [The additional records](external-traces.json.gz) contain the 144 same-site LoRA answers and 144 rival-update answers. [The shared records](../loreft/traces.json) contain the 144 ordinary DGME answers and 144 LoReFT answers. Each record contains a public task ID, training draw, method, token IDs, decoding steps, stop reason and elapsed seconds.
 
-   ```sh
-   python benchmarks/rival_update/inputs.py LeetCodeDataset-test.jsonl inputs
-   ```
+**Check the records without executing the answers.** The following command uses the Python standard library. It checks the hashes, problem and draw identities, token ranges, stopping rules, timing records and agreement on the shared DGME grades.
 
-2. Use the complete model snapshot at revision `345d467b117d1fd5eda9b879a5988de9ae5f47a7`. `training.json` pins checkpoint, tokenizer and configuration files. Install the project with `python -m pip install '.[native]'` and use the registered native software versions in `training.json` (PyTorch 2.15.0+cu132, Transformers 5.22.2, CUDA 13.2). Expose one BF16-capable GPU that can hold the intact 35B model, training activations and decoding cache. The original run used one 96 GB RTX PRO 6000 Blackwell. [Model snapshot](https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7)
+```sh
+python benchmarks/regrade_35b.py
+```
 
-   ```sh
-   CUDA_VISIBLE_DEVICES=0 python benchmarks/rival_update/generate.py external \
-     --model /path/to/snapshot --prompts inputs/prompts.json --out run --hours 18
-   ```
+**Run the answers against the tests.** This takes a CPU and the following three inputs. Keep the tests separate from the model. Read [Safe execution](../../SECURITY.md) before grading.
 
-   The first eight greedy decisions provide a timing sample. The final ten minutes are reserved for copying receipts and predictions. The runner writes fit receipts, optimizer checkpoints, token IDs, elapsed times and a digest for each completed block. Repeating the command resumes under the original absolute deadline. Each edit is temporarily merged into a copy of the same matrix. The runner checks that it has restored the original weights before the next method. Different hardware or numerical libraries can change a greedy choice at close logits.
+1. Save the [pinned LeetCodeDataset test split](https://huggingface.co/datasets/newfacade/LeetCodeDataset/tree/215604aeed660029df7de2fea5a4d7b6ed476a08) as `LeetCodeDataset-test.jsonl`. The input builder checks its hash, reads literal test arguments and expected values, then verifies each reconstructed prompt and set of cases.
+2. Obtain [tokenizer.json](https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/345d467b117d1fd5eda9b879a5988de9ae5f47a7/tokenizer.json) from the registered model snapshot. Regrading needs no model weights.
+3. Save `python-3.13.15-wasi_sdk-24.zip` from the [CPython WASI release](https://github.com/brettcannon/cpython-wasi-build/releases/tag/v3.13.15) as `grader-python-3.13.15.zip`. The installer verifies SHA-256 `67e1c32a85d5e0600c0939f5fd4023ca0127f1a9e81f5499697467bda67af78d` before unpacking into a new directory. Keep the ZIP beside the directory. The grader checks every runtime file before use.
 
-3. Install `wasmtime==51.0.0` and `tokenizers` on the grading machine. Fetch the CPython 3.13.15 WASI SDK 24 release asset `python-3.13.15-wasi_sdk-24.zip` and save it as `grader-python-3.13.15.zip`. Its SHA-256 digest is `67e1c32a85d5e0600c0939f5fd4023ca0127f1a9e81f5499697467bda67af78d`. The grader checks the archive and each unpacked member before executing submissions inside the read-only, resource-limited guest. [CPython WASI release](https://github.com/brettcannon/cpython-wasi-build/releases/tag/v3.13.15)
+```sh
+python -m pip install 'wasmtime==51.0.0' 'tokenizers==0.23.3'
+python benchmarks/rival_update/prepare_wasi.py wasi
+python benchmarks/rival_update/inputs.py LeetCodeDataset-test.jsonl inputs
+python benchmarks/regrade_35b.py --fixtures inputs/grading/fixtures.json \
+  --tokenizer /path/to/snapshot/tokenizer.json --wasi-dir wasi
+```
 
-   ```sh
-   python -m zipfile -e grader-python-3.13.15.zip wasi
-   python benchmarks/rival_update/grade_run.py --run run --prompts inputs/prompts.json \
-     --fixtures inputs/grading/fixtures.json --tokenizer /path/to/snapshot/tokenizer.json \
-     --wasi-dir wasi --out reproduced-grades.csv
-   ```
+The grader decodes each answer at 512 and 2,048 decisions and compares all 1,152 verdicts individually. Identical source text for the same task shares one execution. A different task always uses its own tests. The command stops on any discrepancy.
+
+## Refit the three editors
+
+For new predictions, obtain the complete [35B snapshot](https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7). `training.json` pins the model and runtime. Install `python -m pip install '.[native]'` with the registered software versions (PyTorch 2.15.0+cu132, Transformers 5.22.2, CUDA 13.2). The original run used one 96 GB RTX PRO 6000 Blackwell. Only `prompts.json` goes to the inference machine.
+
+```sh
+CUDA_VISIBLE_DEVICES=0 python benchmarks/rival_update/generate.py external \
+  --model /path/to/snapshot --prompts inputs/prompts.json --out run --hours 18
+```
+
+The first eight greedy decisions provide a timing sample. The final ten minutes are reserved for copying receipts and predictions. The runner writes fit receipts, optimizer checkpoints, token IDs, elapsed times and a digest for each completed block. Repeating the command resumes under the original absolute deadline. Each edit is temporarily merged into a copy of the same matrix. The runner checks that it has restored the original weights before the next method. Different hardware or numerical libraries can change a greedy choice at close logits.
+
+Return the run directory to the grading machine. Use the same reconstructed tests and verified WASI runtime as above, with NumPy installed.
+
+```sh
+python benchmarks/rival_update/grade_run.py --run run --prompts inputs/prompts.json \
+  --fixtures inputs/grading/fixtures.json --tokenizer /path/to/snapshot/tokenizer.json \
+  --wasi-dir wasi --out reproduced-grades.csv
+```
 
 ## Fits and data provenance
 

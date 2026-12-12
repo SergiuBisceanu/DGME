@@ -24,7 +24,6 @@ run/
 /qwen30/
 /LeetCodeDataset-test.jsonl
 /grader-python-*.zip
-/DGME-*private*.zip
 /train.json
 /selection.json
 /plan.json
@@ -41,3 +40,20 @@ run/
 /paper/*.synctex.gz
 .env
 .env.*
+
+# Keep credentials and private grading material out of public commits.
+.ssh/
+.aws/
+.kube/
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.ovpn
+*.kubeconfig
+grading-key.json
+/private.json
+DGME-*private*.zip
