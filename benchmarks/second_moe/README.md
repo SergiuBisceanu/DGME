@@ -1,6 +1,6 @@
 # Rank-16 editing on a second public mixture of experts
 
-Appendix Table A7 uses Qwen3-30B-A3B-Instruct-2507, a 48-layer model that routes each token to eight of 128 experts. The 48 LeetCode problems and 4,316 execution tests are the ones used for the 35B comparison. Each of three new training draws supplied the same 64 MBPP reference programs to DGME, attention LoRA and same-site LoRA. The unedited model generated one answer per problem. The experiment produced 480 answers on one RTX PRO 6000 Blackwell.
+Appendix Table A8 uses Qwen3-30B-A3B-Instruct-2507, a 48-layer model that routes each token to eight of 128 experts. The 48 LeetCode problems and 4,316 execution tests are the ones used for the 35B comparison. Each of three new training draws supplied the same 64 MBPP reference programs to DGME, attention LoRA and same-site LoRA. The unedited model generated one answer per problem. The experiment produced 480 answers on one RTX PRO 6000 Blackwell.
 
 ## Reproduce the table from the exported grades
 

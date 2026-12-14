@@ -5,8 +5,9 @@ Run these commands from the directory containing `pyproject.toml`. Use Linux or 
 | Goal | Start here | Required inputs |
 | --- | --- | --- |
 | Check all tables and figures against the manuscript | [Paper evidence index](paper_evidence/README.md) | Bundled records, the Python standard library and the standalone TeX file |
+| Compare donor and matched random selection on 24 functions | [Donor selection](panel_checks/README.md) | Bundled grades and summaries |
 | Replay paired results across private coding functions, public functions, contest problems and LP studies | [Grade-ledger analysis](../analysis/paired.py) | Bundled anonymous outcomes |
-| Regrade or refit the 48-problem external panels | [35B rival update](rival_update/README.md), [35B LoReFT](loreft/README.md), [30B routed MoE](second_moe/README.md) | For execution, the pinned external tests, tokenizer and WASI guest. For new predictions, the named checkpoint and native runtime. |
+| Regrade or refit the 48-problem external panels | [35B two-step DGME](rival_update/README.md), [35B LoReFT](loreft/README.md), [30B routed MoE](second_moe/README.md) | For execution, the pinned external tests, tokenizer and WASI guest. For new predictions, the named checkpoint and native runtime. |
 | Repeat a complete public experiment on a CPU | [ARC-Challenge](arc/README.md) | Public, pinned ARC-Challenge, Pythia-70M and Qwen3-0.6B-Base snapshots |
 | Reproduce the original paired binary comparison | [Binary comparison](binary.md) | Bundled group counts and NumPy |
 | Check the original logits or repeat a private coding run | [Native binary outputs](binary.md) and the two private archive workflows below | Author-held files for the exact archived run |
@@ -15,7 +16,7 @@ The [evidence index](paper_evidence/README.md) identifies the source for each di
 
 ## Second public mixture of experts
 
-The [48-problem routed Qwen study](second_moe/README.md) reproduces Table A7. The unedited model answered each problem once. Each of three rank-16 methods answered the same problems for three new draws of 64 MBPP training examples. The replay uses all 480 evaluations. It pairs the three draws within each problem and reports multiplicity-adjusted intervals for DGME versus each control.
+The [48-problem routed Qwen study](second_moe/README.md) reproduces Table A8. The unedited model answered each problem once. Each of three rank-16 methods answered the same problems for three new draws of 64 MBPP training examples. The replay uses all 480 evaluations. It pairs the three draws within each problem and reports multiplicity-adjusted intervals for DGME versus each control.
 
 ## Rival update on external Python problems
 
@@ -81,7 +82,7 @@ The first matched block has four problems. Later blocks have four if measured fi
 
 ## Repeat the mixed study of 59 public and 69 private functions
 
-This is the mixed panel used in the rank-one repetition analysis. Table 1 covers a separate set of 128 private functions. Run `python analysis/paired.py --study private-code` to reproduce Table 1 from this checkout.
+The replay in Table E2 and the timelines in Figure 5 use this mixed panel. Table 3 covers a separate set of 128 private functions. Run `python analysis/paired.py --study private-code` to reproduce Table 3 from this checkout.
 
 The six-state experiment has one unedited model, ordinary DGME, two registered DGME weighting controls, and conventional LoRA at ranks 8 and 16. The GPU worker reads the 128 training programs and evaluation prompts. The grader uses 128 held-out families, 59 public and 69 private, on the analysis machine. Each of the 32 blocks contains four families, all six models and identical token budgets. The primary outcome is passing all cases at 2,048 decoding decisions. The grader also returns results at 256, 512 and 1,024 decisions.
 

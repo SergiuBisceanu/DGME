@@ -1,6 +1,6 @@
 # Single-site LoReFT and DGME at rank 16
 
-This directory reproduces Appendix Table A6. Both methods used Qwen3.6-35B-A3B and the same three 64-program draws from MBPP. They answered 48 public LeetCode problems with greedy decoding. Each of the 144 evaluations per method passes only when the program passes every registered test for that problem. The primary limit was 2,048 decoding decisions. The 512-decision result grades a prefix of the same trace. EOS consumes one decision.
+This directory reproduces Appendix Table A7. Both methods used Qwen3.6-35B-A3B and the same three 64-program draws from MBPP. They answered 48 public LeetCode problems with greedy decoding. Each of the 144 evaluations per method passes only when the program passes every registered test for that problem. The primary limit was 2,048 decoding decisions. The 512-decision result grades a prefix of the same trace. EOS consumes one decision.
 
 ## Reproduce the table on CPU
 

@@ -54,7 +54,7 @@ def main():
         run("-m", "unittest", "dgme.method.test_method.SolverTests")
 
     for test in ("analysis/test_repetition.py", "benchmarks/paper_evidence/test_verify.py",
-                 "benchmarks/second_moe/test_replay.py"):
+                 "benchmarks/paper_evidence/test_supplement.py", "benchmarks/second_moe/test_replay.py"):
         run(test)
     run("benchmarks/test_public_replay.py")
     if os.name == "posix":  # Historical runners use fcntl for process locking.

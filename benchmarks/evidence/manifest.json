@@ -107,7 +107,7 @@
     "tasks": 64
   },
   "rank-budget": {
-    "description": "35B, the 16 functions from Table A2, fixed weights at four decoding limits",
+    "description": "35B, the 16 functions from Table A3, fixed weights at four decoding limits",
     "evidence_sha256": {
       "research/dgme-rank-sweep-35b/generation-scores.csv": "5bcf1b73004f90f182aac32fdc60cff8d0312a1f19bdc9ae4b8af32021fb7fdd",
       "work/a2-budget-followup/export/complete.json": "8b65274b92e4bd39814c3bf6b03623400487beb2e39e9faeea91ccad938eaa7e",

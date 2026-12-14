@@ -1,0 +1,10 @@
+passed_at_512,passed_at_1024,passed_at_2048,pairs
+both,both,both,49
+donor,both,both,7
+random,both,both,1
+random,random,random,1
+neither,both,both,2
+neither,donor,both,1
+neither,donor,donor,2
+neither,neither,random,2
+neither,neither,neither,7

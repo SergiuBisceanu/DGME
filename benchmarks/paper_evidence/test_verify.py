@@ -3,7 +3,7 @@
 from pathlib import Path
 import unittest
 
-from verify import read, table_layout, verify_pipeline
+from verify import read, table_layout, verify_figures, verify_pipeline, verify_tables
 
 HERE = Path(__file__).resolve().parent
 
@@ -66,6 +66,58 @@ class TablePresentationTests(unittest.TestCase):
         revised = self.block.replace("& 79.12 &", r"& \textbf{79.12} &")
         with self.assertRaisesRegex(ValueError, "Unfitted reference"):
             table_layout(revised)
+
+
+class ConsolidatedManuscriptTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tex = (HERE.parents[1] / "paper/DGME-paper.tex").read_text()
+        cls.reference = read(HERE / "reference.json")
+        cls.summary_hash = read(HERE / "receipts.json")["sources"][
+            "work/second-moe-python/graded/summary.json"
+        ]
+
+    def verify(self, tex):
+        verify_tables(tex, self.reference, self.reference["statistics"], self.summary_hash)
+
+    def test_published_tables(self):
+        self.verify(self.tex)
+
+    def test_acknowledgment(self):
+        acknowledgment = (
+            "Astra 6.2 and Fable 5.2 helped with the companion code for this paper "
+            "and with the illustrations."
+        )
+        self.assertEqual(self.tex.count(acknowledgment), 1)
+
+    def test_changed_cells_and_layout(self):
+        for old, new, message in (
+            (r"+15.28\ [5.56,27.08]", r"-15.28\ [5.56,27.08]", "contrast"),
+            ("[-13.19,5.56]", "[-12.50,4.86]", "contrast"),
+            ("[-13.19,5.56]", "(-13.19,5.56)", "interval"),
+            ("Two-step DGME & 2,308", "Two-step DGME & 2,307", "Numeric cells"),
+            ("[2.70,5.74]", "[2.70,5.75]", "Numeric cells"),
+            ("QDGME 16 & 14/24", "QDGME 16 & 14/25", "Numeric cells"),
+            ("97.5 & 2/3", "97.5 & 3/3", "Numeric cells"),
+            ("BF16 checkpoint", "NF4 checkpoint", "Header"),
+            ("Two-step QDGME & 97.5", "QDGME & 97.5", "row identity"),
+            (r"QDGME & \textbf{48.7}", "QDGME & 48.7", "highlighted result"),
+            (r"\tabcaption{tab:repeat-stopping}", r"\tabcaption{tab:marks}", "table caption"),
+        ):
+            with self.subTest(old=old):
+                self.assertEqual(self.tex.count(old), 1)
+                with self.assertRaisesRegex(ValueError, message):
+                    self.verify(self.tex.replace(old, new))
+
+    def test_routed_analysis_is_pinned(self):
+        with self.assertRaisesRegex(ValueError, "scorecard changed"):
+            verify_tables(self.tex, self.reference, self.reference["statistics"], "0" * 64)
+
+    def test_figure_identity(self):
+        data = read(HERE / "summaries.json")
+        verify_figures(self.tex, data)
+        with self.assertRaisesRegex(ValueError, "figure labels"):
+            verify_figures(self.tex.replace(r"\label{fig:budget}", r"\label{fig:rank}"), data)
 
 
 if __name__ == "__main__":

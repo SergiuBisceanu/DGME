@@ -6,7 +6,9 @@
 
 **Can a small language model help train a larger one by choosing where it should learn?** In DGME, a donor model selects labeled questions or marks tokens it finds difficult to predict in reference programs. The training set supplies the answers. The model being edited supplies the activations and output weights. We fit a low-rank change to its final feed-forward projection and merge it into the model. The donor has no role at inference.
 
-On **48 LeetCode problems**, rank-16 DGME on Qwen3.6-35B-A3B passed **83 of 144 evaluations** across three training draws. Rank-16 LoRA at the same projection passed 72. After model loading and token selection, the two implementations averaged **8.7 and 64.7 seconds per fit**, respectively. Both generated about 16.6 tokens per second.
+With Pythia-70M selecting the training positions, Qwen3.6-35B-A3B passed **56 of 72** evaluations at 512 tokens, compared with **51** for matched random selection (24 private Python functions, three training draws). Qwen finished five more answers with Pythia’s marks (62 versus 57), with six failures among the completed answers in each group. At the prespecified 2,048-token limit, random selection led by one pass (63 to 62). [Donor comparison](benchmarks/panel_checks/README.md)
+
+On **48 LeetCode problems**, rank-16 DGME on the same model passed **83 of 144 evaluations** across three training draws. Rank-16 LoRA at the same projection passed 72. After model loading and token selection, the two implementations averaged **8.7 and 64.7 seconds per fit**, respectively. Both generated about 16.6 tokens per second.
 
 ## How the edit works
 
@@ -68,7 +70,7 @@ For a model checkpoint, install the native dependencies with `python -m pip inst
 
 ## Reproduce the results
 
-Run these commands on CPU from the source checkout. They read the benchmark records included here. The first command reports the paired differences and uncertainty intervals for Table 1. The second reconstructs the original binary comparison from grouped counts. The remaining commands replay the 35B and 30B Python results.
+Run these commands on CPU from the source checkout. They read the benchmark records included here. The first command reports the paired differences and uncertainty intervals for Table 3. The second reconstructs the original binary comparison from grouped counts. The remaining commands replay the 35B and 30B Python results.
 
 ```sh
 python analysis/paired.py --study private-code
@@ -82,7 +84,7 @@ python benchmarks/second_moe/replay.py
 | --- | --- |
 | The fitting algorithm and how to install an edit | [Fitter](method/fit.py) · [Binary update](method/binary.py) · [Feature capture](method/capture.py) |
 | The second public MoE model | [30B replication, grades and test reconstruction](benchmarks/second_moe/README.md) |
-| Same-site LoRA, rival updates and LoReFT | [35B comparison](benchmarks/rival_update/README.md) · [LoReFT replication](benchmarks/loreft/README.md) |
+| Same-site LoRA, two-step DGME and LoReFT | [35B comparison](benchmarks/rival_update/README.md) · [LoReFT replication](benchmarks/loreft/README.md) |
 | Donor selection, placement and four-bit fits | [Paired benchmark results](benchmarks/panel_checks/README.md) |
 | Binary classification, expert pruning and repetition | [Binary edits](benchmarks/binary.md) · [Pruning and repair](benchmarks/healing/README.md) · [Live stopping analysis](analysis/repetition.py) |
 | A complete small-model fit and evaluation on CPU | [Public ARC-Challenge protocol](benchmarks/arc/README.md) |

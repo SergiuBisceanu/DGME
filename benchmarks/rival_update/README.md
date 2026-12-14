@@ -1,6 +1,6 @@
-# Rival-update DGME on Python
+# Two-step DGME on Python
 
-This benchmark compares three rank-16 edits to the final shared-expert output matrix of Qwen3.6-35B-A3B. Each problem is solved once with every fit. A pass requires the submitted function to return the required values on every registered case.
+Tables 2 and B2–B4 compare three rank-16 edits to the final shared-expert output matrix of Qwen3.6-35B-A3B. The archived name for [two-step DGME](../../METHOD.md#refresh-the-competing-token) is *rival-update DGME*. Each fit generates one answer per problem. A pass requires the submitted function to return the required values on every registered case.
 
 ## Replay the reported comparisons
 
@@ -13,19 +13,19 @@ python benchmarks/rival_update/replay.py external
 
 Each completed study ships its `*-grades.csv.gz` ledger and a matching results manifest. The program checks the ledger digest, recovers paired totals and discordant outcomes for every contrast, and verifies all six reported intervals. `private` covers 16 author-written functions with 96 withheld cases each. The private prompts and cases remain with the author. `external` covers 48 functions from the published LeetCodeDataset test split. Its 4,316 retained cases were withheld from fitting and generation. They can be reconstructed from the public source.
 
-A block is one function, three training draws and three methods. A frozen greedy trace supplies the 512- and 2,048-decision endpoints. EOS consumes one decision. A complete program that passes at a cap earns credit even when the generation hit that cap. At 2,048 decisions the two primary contrasts compare rival-update DGME with ordinary DGME and with same-site LoRA. The analysis averages paired differences over draws within each function and resamples functions within their registered strata. The two primary intervals use 97.5% coverage each. Other intervals use 95%. This inference conditions on the three training draws.
+A block is one function, three training draws and three methods. A frozen greedy trace supplies the 512- and 2,048-decision endpoints. EOS consumes one decision. A complete program that passes at a cap earns credit even when the generation hit that cap. At 2,048 decisions the two primary contrasts compare two-step DGME with ordinary DGME and with same-site LoRA. The analysis averages paired differences over draws within each function and resamples functions within their registered strata. The two primary intervals use 97.5% coverage each. Other intervals use 95%. This inference conditions on the three training draws.
 
 | Method at rank 16 | Private, 512 tokens | Private, 2,048 tokens | LeetCode, 512 tokens | LeetCode, 2,048 tokens |
 | --- | ---: | ---: | ---: | ---: |
 | Ordinary DGME | 32 | 41 | 59 | **83** |
-| Rival-update DGME | **33** | **42** | **60** | 78 |
+| Two-step DGME | **33** | **42** | **60** | 78 |
 | Same-site LoRA | **33** | 39 | 56 | 72 |
 
 Entries count passing evaluations out of 48 on the private panel and 144 on LeetCode. At 2,048 tokens on LeetCode, ordinary DGME gained 15 passes and lost four against same-site LoRA, a difference of 7.64 percentage points (descriptive 95% interval 2.08 to 13.19). Updating the rival raised the private count by one and lowered the external count by five relative to ordinary DGME.
 
 ## Regrade the archived 35B answers
 
-This study and the LoReFT comparison share 48 problems, three training draws and the same ordinary DGME answers. [The additional records](external-traces.json.gz) contain the 144 same-site LoRA answers and 144 rival-update answers. [The shared records](../loreft/traces.json) contain the 144 ordinary DGME answers and 144 LoReFT answers. Each record contains a public task ID, training draw, method, token IDs, decoding steps, stop reason and elapsed seconds.
+This study and the LoReFT comparison share 48 problems, three training draws and the same ordinary DGME answers. [The additional records](external-traces.json.gz) contain the 144 same-site LoRA answers and 144 two-step DGME answers. [The shared records](../loreft/traces.json) contain the 144 ordinary DGME answers and 144 LoReFT answers. Each record contains a public task ID, training draw, method, token IDs, decoding steps, stop reason and elapsed seconds.
 
 **Check the records without executing the answers.** The following command uses the Python standard library. It checks the hashes, problem and draw identities, token ranges, stopping rules, timing records and agreement on the shared DGME grades.
 
@@ -74,7 +74,7 @@ Before grading any programs, `grade_run.py` checks all nine fit records against 
 
 `training.json` gives the six ordered 64-program draws. For each external draw, sort all source IDs by the SHA-256 digest of `external-rival-35b-v1:<draw>:<source ID>` encoded in UTF-8, and keep the first 64. The three external draws use 111 distinct sources from the original 128-program pool. Their pairwise overlaps in the order listed are 26, 36 and 31. The three methods share the exact same draw in each comparison. The external fits are newly trained and use the deployment settings fixed in the preceding private study. The pilot development panel selected a positive rival step and LoRA scale for the head-to-head comparison. Its separately registered guarded choice kept ordinary DGME on a development tie. `private.json` preserves both decisions.
 
-Ordinary DGME fits the selected token margins using a rank-16 edit, a target margin of 2 and a ridge penalty calibrated on the same captured activations. It deploys the edit at half strength. Rival-update DGME starts there, finds the current strongest incorrect token at each selected reference prefix and differentiates the squared margin shortfall through the final normalization. It moves by 0.125 times the deployed edit's norm and projects back to rank 16 within the original norm bound. Same-site LoRA trains two factors on the full reference tokens by cross-entropy, using seed 188, AdamW at 0.0002, batches of four and two epochs. The deployment scale is 1.125. The exact numerical and decoding routines live in `kernels/`, with original source digests in `kernels/lineage.json`.
+Ordinary DGME fits the selected token margins using a rank-16 edit, a target margin of 2 and a ridge penalty calibrated on the same captured activations. It deploys the edit at half strength. Two-step DGME starts there, finds the current strongest incorrect token at each selected reference prefix and differentiates the squared margin shortfall through the final normalization. It moves by 0.125 times the deployed edit's norm and projects back to rank 16 within the original norm bound. Same-site LoRA trains two factors on the full reference tokens by cross-entropy, using seed 188, AdamW at 0.0002, batches of four and two epochs. The deployment scale is 1.125. The exact numerical and decoding routines live in `kernels/`, with original source digests in `kernels/lineage.json`.
 
 `train.json.gz` contains adapted prompts and reference programs from Austin et al.'s Mostly Basic Python Problems, licensed under CC BY 4.0. The adaptations add the callable signature and domain clarifications and normalize reference line endings. `donor.json.gz` records the frozen transfer from donor token positions to recipient token positions, including EOS. Reusing these files isolates the edit comparison from a second round of source selection. [MBPP at the registered revision](https://huggingface.co/datasets/google-research-datasets/mbpp/tree/4bb6404fdc6cacfda99d4ac4205087b89d32030c) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 

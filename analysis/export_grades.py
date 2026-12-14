@@ -46,7 +46,7 @@ def rank_budget_panel(source):
         and spec["source_sha256"][original.relative_to(source).as_posix()]
         == sha(original)
     ):
-        raise ValueError("Unverified Table A2 sources")
+        raise ValueError("Unverified Table A3 sources")
 
     tasks = spec["task_order"]
     arms = {"parent", "dgme8", "dgme16", "lora8", "lora16"}
@@ -83,7 +83,7 @@ def rank_budget_panel(source):
         (t, str(b), a) for t in tasks for b in (256, 512, 1024, 2048) for a in arms
     }
     if len(observations) != len(expected) or {r[:3] for r in observations} != expected:
-        raise ValueError("Missing or repeated task, budget or method in Table A2")
+        raise ValueError("Missing or repeated task, budget or method in Table A3")
     data = [
         (t, strata[t], "shared" if a == "parent" else "fixed", a, b, p, stop, steps)
         for t, b, a, p, stop, steps in observations
@@ -214,7 +214,7 @@ def export(source, output):
         data,
         sources,
         reference,
-        "35B, the 16 functions from Table A2, fixed weights at four decoding limits",
+        "35B, the 16 functions from Table A3, fixed weights at four decoding limits",
         tasks,
     )
     lp = source / "research/lp-dgme-pilot"

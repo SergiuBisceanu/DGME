@@ -1,4 +1,4 @@
-"""Reproduce Table A6 from paired grades, or execute the archived Python answers in WASI."""
+"""Reproduce Table A7 from paired grades, or execute the archived Python answers in WASI."""
 
 import argparse
 import json

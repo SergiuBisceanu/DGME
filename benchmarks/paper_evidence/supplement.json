@@ -1,0 +1,55 @@
+{
+  "donor24": {
+    "ledger_sha256": "fac552b0b4cd9f02d6605bac572146db311d28f9c638a131de999dd42c091400",
+    "draws": [
+      "914137",
+      "914143",
+      "914149"
+    ],
+    "passes_by_draw": {
+      "256": {
+        "donor": [
+          5,
+          7,
+          7
+        ],
+        "random": [
+          3,
+          7,
+          7
+        ]
+      },
+      "1024": {
+        "donor": [
+          21,
+          19,
+          22
+        ],
+        "random": [
+          20,
+          19,
+          21
+        ]
+      }
+    }
+  },
+  "dgme_replay": {
+    "ledger_sha256": "292347cf77f24a89474fd4c7ed37391d843466b9f05e6927f70c4e8298ac34c1",
+    "groups": {
+      "private": {
+        "answers": 69,
+        "early_stops": 17,
+        "original_steps": 65891,
+        "stop_steps": 39410,
+        "grades_changed": 0
+      },
+      "public": {
+        "answers": 59,
+        "early_stops": 3,
+        "original_steps": 14236,
+        "stop_steps": 9580,
+        "grades_changed": 0
+      }
+    }
+  }
+}

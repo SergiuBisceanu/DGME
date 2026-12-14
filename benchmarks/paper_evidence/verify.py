@@ -1,6 +1,7 @@
 """Recount manuscript outcomes from public score ledgers. Python 3.10+."""
 
 import argparse
+import copy
 import csv
 import gzip
 import hashlib
@@ -138,16 +139,8 @@ def routed_coding():
     return groups
 
 
-def verify_routed_caption(tex, summary_hash):
-    """Match the adjusted intervals in the caption to the registered paired analysis."""
-    block = tex.split(r"\tabcaption{tab:routed-code}", 1)[1].split(
-        r"\end{tabblock}", 1
-    )[0]
-    legend = block.split(r"\legendtext{", 1)[1]
-    matches = [
-        tuple(map(float, numbers))
-        for numbers in re.findall(r"\$\[([+-]?[0-9.]+),\s*([+-]?[0-9.]+)\]\$", legend)
-    ]
+def routed_contrasts(summary_hash):
+    """Return the gain and Bonferroni interval for each baseline in Table A8."""
     summary = read(BENCH / "second_moe/receipts.json")["summary"]
     encoded = (
         json.dumps(summary, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -157,20 +150,10 @@ def verify_routed_caption(tex, summary_hash):
         hashlib.sha256(encoded).hexdigest() == summary_hash,
         "Routed-model scorecard changed",
     )
-    contrasts = summary["dgme_minus"]
-    order = ("attention_lora16", "parent", "site_lora16")
-    expected = [
-        tuple(round(x, 2) for x in contrasts[m]["ci_bonferroni_pp"]) for m in order
-    ]
-    require(
-        matches == expected,
-        "Registered adjusted intervals differ in the routed-model caption",
-    )
-    shifts = [float(x) for x in re.findall(r"\$([+-]?[0-9.]+)\$", legend)]
-    require(
-        shifts == [round(contrasts[m]["gain_pp"], 2) for m in order],
-        "A paired point estimate differs in the routed-model caption",
-    )
+    return {
+        arm: [f"{c['gain_pp']:+.2f}", *(f"{x:.2f}" for x in c["ci_bonferroni_pp"])]
+        for arm, c in summary["dgme_minus"].items()
+    }
 
 
 def reconstruct(panels, summary):
@@ -671,7 +654,13 @@ def verify_pipeline(chart):
 
 
 def verify_figures(tex, data):
+    require(
+        re.findall(r"\\label\{fig:([^}]+)\}", tex)
+        == ["pipeline", "budget", "rank", "transfer", "loop-direction"],
+        "Missing, duplicate or reordered figure labels",
+    )
     verify_pipeline(chart_for(tex, "pipeline"))
+    # The archived summaries number the rank spectrum before the budget plot.
     chart = chart_for(tex, "rank")
     markers = {"1": " +(0,2.7pt)", "8": " +(-1.6pt,-1.6pt)", "16": " circle (1.65pt)"}
     for rank, values in data["figure2"]["unscaled_singular_values"].items():
@@ -681,7 +670,7 @@ def verify_figures(tex, data):
             )
             require(
                 point + markers[rank] in chart,
-                "Figure 2 spectrum or marker differs at rank " + rank,
+                "Figure 3 spectrum or marker differs at rank " + rank,
             )
     chart = chart_for(tex, "budget")
     for cap, y in ((256, 3.57), (512, 2.88), (1024, 2.19), (2048, 1.50)):
@@ -690,7 +679,7 @@ def verify_figures(tex, data):
             f"({29 + 0.45 * d:.4f},{y:.4f}) circle" in chart
             and f"({29 + 0.45 * lo:.4f},{y:.4f})--({29 + 0.45 * hi:.4f},{y:.4f})"
             in chart,
-            "Figure 3 interval or estimate differs",
+            "Figure 2 interval or estimate differs",
         )
     for arm, curve in data["figure3"]["cumulative_eos_and_pass"].items():
         vals = [(16, 0)] + [
@@ -702,7 +691,7 @@ def verify_figures(tex, data):
             f"({58.6 + 39.6 * math.log2(s / 16) / 7:.4f},{1.06 + 2.48 * n / 64:.4f})"
             for s, n in vals
         )
-        require(vertices in chart, "Figure 3 completion curve differs for " + arm)
+        require(vertices in chart, "Figure 2 completion curve differs for " + arm)
     chart = chart_for(tex, "transfer")
     for label, series in data["figure4"].items():
         require(
@@ -787,6 +776,15 @@ def table_layout(tex):
                 if label == "fresh-binary" and name == "Unedited":
                     require(column_span(cells[1]) == 2,
                             "The unedited result must span the two task-order columns")
+                if label == "routed-code":
+                    gain = cells[-1].strip()
+                    if name == "DGME 16":
+                        require(gain == r"\textemdash", "Unexpected DGME self-comparison")
+                    else:
+                        require(
+                            re.search(r"\[[+-]?[0-9.]+,\s*[+-]?[0-9.]+\]\$$", gain),
+                            f"Missing routed-model interval for {name}",
+                        )
                 baseline_row = name in {"Unedited", "Parent", "NF4 parent", "Intact teacher", "Pruned"}
                 for i, cell in enumerate(cells[1:], 1):
                     if re.search(r"\\(?:textbf|mathbf|bfseries)\b", cell):
@@ -801,6 +799,93 @@ def table_layout(tex):
                 {"header": " ".join(header.split()), "rows": row_names, "emphasis": emphasized_cells}
             )
     return layouts
+
+
+def current_layout(archived):
+    """Apply the published heading and panel changes to the archived layout."""
+    layout = copy.deepcopy(archived)
+    layout["moe"][0]["rows"] = layout["moe"][0]["rows"][:5]
+    paired = layout["binary"][0]
+    paired["rows"] = paired["rows"][6:]
+    paired["emphasis"] = {}  # The emphasized counts now appear only in C1.
+    nf4, bf16 = layout["quant-coding"]
+    layout["fourbit-comparison"], layout["quant-coding"] = [nf4], [bf16]
+
+    labels = {
+        "Rival-update": "Two-step",
+        r"Rival update vs.\ ordinary DGME": r"Two-step DGME vs.\ DGME",
+        r"Rival update vs.\ same-site LoRA": r"Two-step DGME vs.\ same-site LoRA",
+        "Worse order,": "Paired loss,",
+        "DGME, protected": "DGME, retention penalty",
+        "DGME, refit reader": "DGME, refitted $C$",
+        "DGME, reader refitted by cross-entropy": "DGME, $C$ refitted by cross-entropy",
+    }
+    for panels in layout.values():
+        for panel in panels:
+            for old, new in labels.items():
+                panel["rows"] = [row.replace(old, new) for row in panel["rows"]]
+    for table, old, new in (
+        ("binary", "Correct choices, of 2,560", "Method"),
+        ("code-site", "Rival-update DGME & Same-site LoRA", "Two-step DGME & LoRA"),
+        ("rival", "Private functions, 48 evaluations", "16 private functions (48 trials)"),
+        ("rival", "LeetCode, 144 evaluations", "48 LeetCode problems (144 trials)"),
+        ("spelling-transport", "Transported DGME", "Case adjustment"),
+        ("quant-cost", "Recovery draws & Gain over NF4, pp & Gain per GiB",
+         "F24 passes & Gain, pp & Gain, pp/GiB"),
+        ("routed-code", r"Pass rate, \% & Hit token limit & Fit, s & Answer, s",
+         r"Rate, \% & At limit & Fit, s & Answer, s & DGME gain, pp"),
+    ):
+        panel = layout[table][0]
+        require(panel["header"].count(old) == 1, f"Archived heading changed in {table}")
+        panel["header"] = panel["header"].replace(old, new)
+    return layout
+
+
+def verify_tables(tex, reference, calculated, summary_hash):
+    """Replay the original cell checks against the consolidated manuscript."""
+    layout = table_layout(tex)
+    expected = current_layout(reference["layout"])
+    labels = re.findall(r"\\tabcaption\{tab:([^}]+)\}", tex)
+    require(sorted(labels) == sorted([*expected, "marks", "repeat-stopping"]),
+            "Missing, duplicate or unexpected table caption")
+    require(layout.keys() == expected.keys(), "Missing or unexpected evidence table")
+    for name in expected:
+        require(layout[name] == expected[name],
+                f"Header, row identity or highlighted result differs in {name}")
+
+    # A8 moved the paired analysis from the caption to each baseline row.
+    cells = normalized_table_cells(tex)
+    contrasts = routed_contrasts(summary_hash)
+    gains = {
+        "Unedited": contrasts["parent"],
+        "DGME 16": [],
+        "Attention LoRA 16": contrasts["attention_lora16"],
+        "Same-site LoRA 16": contrasts["site_lora16"],
+    }
+    names = layout["routed-code"][0]["rows"]
+    for name, row in zip(names, cells["routed-code"][0], strict=True):
+        require(row.pop() == gains[name], f"Routed-model contrast differs for {name}")
+
+    # Expand the displayed values into the archived positions. Each occurrence
+    # of a repeated result must agree, including signs, bounds and denominators.
+    counts, paired = cells["moe"][0], cells["binary"][0]
+    cells["moe"] = [[*counts, [c[:1] for c in paired[0]], [c[1:] for c in paired[0]]]]
+    cells["binary"] = [[*counts, [[], [], []], *paired]]  # Empty subheading row.
+
+    # D2 and D3 split NF4 and BF16. Recovery and fit time appear only in D4.
+    nf4, bf16 = cells["fourbit-comparison"][0], cells["quant-coding"][0]
+    costs = cells["quant-cost"][0]
+    cells["quant-coding"] = [nf4, bf16]
+    comparison = [nf4[0] + [[]]]  # The parent has no recovery or fit time.
+    for passes, cost in zip(nf4[1:], costs, strict=True):
+        comparison.append(passes + [cost[1], cost[0]])
+    cells["fourbit-comparison"] = [comparison]
+
+    archived = reference["manuscript_cells"]
+    require(cells.keys() == archived.keys(), "Table identities differ from the archive")
+    for name in archived:
+        require(cells[name] == archived[name], f"Numeric cells differ in {name}")
+    crosscheck(cells, calculated)
 
 
 def main():
@@ -840,25 +925,21 @@ def main():
     )
     counts = crosscheck(reference["manuscript_cells"], calculated)
     if args.tex:
+        from supplement import verify_supplement
+
         tex = args.tex.read_text()
-        require(
-            normalized_table_cells(tex) == reference["manuscript_cells"],
-            "Manuscript table cells differ from the audited edition",
+        verify_tables(
+            tex, reference, calculated,
+            receipt["sources"]["work/second-moe-python/graded/summary.json"],
         )
-        require(
-            table_layout(tex) == reference["layout"],
-            "A table header, row identity, or highlighted result differs from the audited edition",
-        )
-        crosscheck(normalized_table_cells(tex), calculated)
-        verify_routed_caption(
-            tex, receipt["sources"]["work/second-moe-python/graded/summary.json"]
-        )
+        verify_supplement(tex)
         verify_contest_baseline(tex, panels["contest_4096"])
         verify_figures(tex, summary)
+        print("Verified all 30 manuscript tables and five figures.")
     if args.json:
         args.json.write_text(json.dumps(calculated, indent=2, sort_keys=True) + "\n")
     print(
-        f"Verified {sum(counts.values())} displayed quantities across {len(counts)} tables using {len(panels)} supplemental observation panels, the published summaries and shared benchmark ledgers."
+        f"Verified {sum(counts.values())} archived quantities across {len(counts)} tables using {len(panels)} supplemental observation panels, the published summaries and shared benchmark ledgers."
     )
 
 

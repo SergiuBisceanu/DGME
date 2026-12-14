@@ -37,6 +37,8 @@ dgme-fit features.npz edit.npz --rank 16
 
 `DONOR_MODEL` and `GRAFTED_MODEL` are checkpoint directories. `EOS_ID` is the grafted tokenizer's EOS ID; the capture checks it against the tokenizer. The paper's coding donor was Pythia-70M. For the registered comparisons, use the frozen masks, training rosters and model revision supplied with the benchmark. The optional selector flag `--drop-equivalent-wrapper` uses a training-grader receipt for each reference before omitting its first token. The 35B capture uses the chat template, thinking disabled, the full training reference, and native EOS. Pass `--protocol protocol.json --draw A` to use a named training roster. Plain-text models accept `--prompt-format plain`. The base-model coding pilot used `--prompt-format python-prefix`, which appends two newlines and a Python opening fence. An explicit per-program position list in a registered draw is checked against the donor mask and retained exactly. The alternative `--content-positions 3` takes up to three evenly spaced noninitial positions from each donor mask and includes EOS. On CPU use `--device cpu --dtype float32`.
 
+For the example in Section 1, look up `programs["mbpp-619"]` in the [donor annotations](benchmarks/rival_update/donor.json.gz) alongside the [reference program](benchmarks/rival_update/train.json.gz). Pythia marks positions 32 and 33 (`.` and `isd`). Both overlap position 28 in Qwen (`.isdigit`), so the fitter uses that position once. The indices are zero-based.
+
 The capture adapter handles the final GPT-NeoX and dense Qwen3 MLPs, and Qwen3.5-family dense or sigmoid-gated shared-expert projections. For MoE it records the actual shared-expert gate on each prefix. To use another architecture, supply the cache below after verifying the normalization, output head and route to the edited projection in that architecture.
 
 ### Feature archive and fit
@@ -86,7 +88,7 @@ All three commands call `dgme.method.fit.fit_token_edit`. The LP outputs retain 
 
 ### Refresh the competing token
 
-Ordinary DGME selects each rival from the unedited grafted model. The first fit can change which alternative has the highest score. The refresh teacher-forces the **same reference prefixes** through the model with the ordinary edit installed. It takes one step against the new highest-scoring wrong token at each donor-selected position. A finished model still serves with a single edited matrix.
+Ordinary DGME selects each competing token from the unedited grafted model. That choice can change after the first fit. **Two-step DGME** scores the **same reference prefixes** again with the ordinary edit installed, then takes one step against the new highest-scoring wrong token at each selected position. The result still fits in a single edited matrix.
 
 Let $h$ be the final residual before RMS normalization, $p$ its dimension, $s=\sqrt{\|h\|^2/p+\epsilon}$, $x$ the input to the edited matrix including the expert gate, and $d$ the reference-minus-rival output row multiplied by the learned normalization gain. The continuous margin is $m=d^T h/s$. The local derivative with respect to the edited matrix is
 
@@ -151,7 +153,7 @@ protected_C, report = protected_reader(x, d, margins, program_ids, U, C,
                                        fit["physical_ridge"], anchor_x, anchor_program_ids)
 ```
 
-The protected fit normalizes the anchor second moment to mean eigenvalue one and adds a quadratic penalty for movement on anchor inputs. The solver tries coefficients $\rho$, $\rho/4$, $\rho/16$, $\rho/64$, $\rho/256$ and zero, in that order. It selects the strongest penalty retaining at least 95% of the ordinary reduction in squared hinge loss at half dose. Both readers use the same gradient-based convergence check and retry in rescaled coordinates if needed. Use the original writers and dose with the returned reader. The spelling experiment in Appendix C constrains the *writer* instead. To preserve uppercase/lowercase contrasts in a binary edit, pass those contrast rows to `write_direction` via `protected`.
+The protected fit normalizes the anchor second moment to mean eigenvalue one and adds a quadratic penalty for movement on anchor inputs. The solver tries coefficients $\rho$, $\rho/4$, $\rho/16$, $\rho/64$, $\rho/256$ and zero, in that order. It selects the strongest penalty retaining at least 95% of the ordinary reduction in squared hinge loss at half dose. Both readers use the same gradient-based convergence check and retry in rescaled coordinates if needed. Use the original writers and dose with the returned reader. The spelling experiment in Table C6 constrains the *writer* instead. To preserve uppercase/lowercase contrasts in a binary edit, pass those contrast rows to `write_direction` via `protected`.
 
 ## Four-bit QDGME on Qwen 35B
 

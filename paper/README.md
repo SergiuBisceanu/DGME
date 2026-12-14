@@ -16,7 +16,7 @@ All figures and references are in the TeX file. Tectonic may need network access
 [Figure 1](figure-1.png) is a direct rendering of the diagram and caption on the first page. To refresh it with Poppler from the repository root, use the following command for this edition.
 
 ```sh
-pdftoppm -f 1 -l 1 -r 288 -x 264 -y 1746 -W 1920 -H 724 -png -singlefile paper/DGME-paper.pdf paper/figure-1
+pdftoppm -f 1 -l 1 -r 288 -x 264 -y 2000 -W 1920 -H 692 -png -singlefile paper/DGME-paper.pdf paper/figure-1
 ```
 
 Check the crop whenever the first page changes. The evidence checker verifies which questions and tokens are underlined in the TeX source.

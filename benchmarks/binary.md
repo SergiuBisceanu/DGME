@@ -1,6 +1,6 @@
 # Original binary comparison
 
-Tables 4 and C2 report the forward order of four successive rank-one edits on each of two panels. Each model answered 320 questions per task, 2,560 in total. The model chose the answer token with the higher logit and took the first on a tie. This replay covers the unedited model, fixed hinge, same-site LoRA 1 and ordinary DGME 1. The [paper evidence check](paper_evidence/README.md) also covers rival-update DGME.
+Table C1 gives correct answers after four successive rank-one edits in the forward order on each of two panels. Table C2 gives paired differences from same-site LoRA. Each model answered 320 questions per task, 2,560 in total. The model chose the answer token with the higher logit and took the first on a tie. This replay covers the unedited model, fixed hinge, same-site LoRA 1 and ordinary DGME 1. The [paper evidence check](paper_evidence/README.md) also covers two-step DGME.
 
 ## Reproduce the paired comparison on CPU
 

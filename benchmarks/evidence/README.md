@@ -7,7 +7,7 @@ The CSV files contain executable pass/fail verdicts or four-choice correctness, 
 | private-code | 128 private Python functions in four domains, three fixed training draws | DGME 16, attention LoRA 16 and shared unedited 35B | 256, 512, 1,024 and 2,048 generated decisions |
 | private-short | The same 128 functions and the same three draws | DGME versus attention LoRA at ranks 8 and 16, plus shared parent | 256 decisions |
 | public-code | 64 public Python functions, one training draw | DGME versus attention LoRA at ranks 8 and 16, plus parent | 256, 512 and 1,024 decisions |
-| rank-budget | Table A2, 16 Python functions, one fixed fit per method | DGME versus attention LoRA at ranks 8 and 16, plus parent | 256, 512, 1,024 and 2,048 decisions |
+| rank-budget | Table A3, 16 Python functions, one fixed fit per method | DGME versus attention LoRA at ranks 8 and 16, plus parent | 256, 512, 1,024 and 2,048 decisions |
 | contest | 12 Medium and 12 Hard LeetCode problems, two training draws | DGME 16, attention LoRA 8 and 16, same-site LoRA 16, shared parent | 2,048 decisions |
 | lp-choice-r1 and lp-choice-r3 | The same 96 ARC-Challenge questions, three training draws | Ordinary and linear-program readers with one or three allowed writers, plus shared parent | Highest-scoring offered answer |
 | lp-size-r3 | A second set of 96 ARC-Challenge questions, three training draws | Ordinary, raw LP, Frobenius-matched LP and shared parent | Highest-scoring offered answer |

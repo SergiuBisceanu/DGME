@@ -1,4 +1,4 @@
-"""Reproduce the two parent comparisons and the stopping evidence in Section 7."""
+"""Reproduce the two parent comparisons and the stopping evidence for Tables 3 and A8."""
 
 import csv
 import json

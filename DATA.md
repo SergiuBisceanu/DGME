@@ -12,12 +12,14 @@ A **problem** is a test prompt with a fixed set of grading cases. A **draw** sel
 
 | Panel | Included | Needed to execute answers again |
 | --- | --- | --- |
-| [35B, 128 private functions](benchmarks/evidence/private-code.csv) · Table 1 | Paired grades by function, draw and token limit | Author-held programs, prompts and tests |
-| [35B, 48 LeetCode problems](benchmarks/rival_update/README.md#regrade-the-archived-35b-answers) · Tables 2 and B3 | 432 answers for DGME, rival-update DGME and same-site LoRA at 512 and 2,048 tokens | Public test split, tokenizer and pinned CPython WASI runtime |
-| [35B, same 48 problems](benchmarks/loreft/README.md) · Table A6 | 144 additional LoReFT answers paired with the same 144 DGME answers | Same public inputs and runtime as Table 2 |
-| [30B, same 48 problems](benchmarks/second_moe/README.md) · Table A7 | 480 answers across the parent and three edits, with verdicts at 2,048 tokens | The same tests and runtime, with the 30B tokenizer |
+| [35B, 24 private functions](benchmarks/panel_checks/README.md) · Table 1 | Donor and matched random selection over three draws, with paired grades at 512 and 2,048 tokens and totals at 256 and 1,024 | Author-held programs, prompts and tests |
+| [35B, 128 private functions](benchmarks/evidence/private-code.csv) · Table 3 | Paired grades by function, draw and token limit | Author-held programs, prompts and tests |
+| [35B, 48 LeetCode problems](benchmarks/rival_update/README.md#regrade-the-archived-35b-answers) · Tables 2 and B2–B4 | 432 answers for DGME, two-step DGME and same-site LoRA at 512 and 2,048 tokens | Public test split, tokenizer and pinned CPython WASI runtime |
+| [35B, same 48 problems](benchmarks/loreft/README.md) · Table A7 | 144 additional LoReFT answers paired with the same 144 DGME answers | Same public inputs and runtime as Table 2 |
+| [30B, same 48 problems](benchmarks/second_moe/README.md) · Table A8 | 480 answers across the parent and three edits, with verdicts at 2,048 tokens | The same tests and runtime, with the 30B tokenizer |
 | [35B, 24 contest problems](benchmarks/README.md#external-35b-contest-benchmark) · Table B1 | Original grades and continuation outcomes | Separate author archive |
-| [35B, 59 public and 69 private functions](benchmarks/README.md#repeat-the-mixed-study-of-59-public-and-69-private-functions) · Section 7 | Repetition measurements and analysis | Separate author archives |
+| [35B, 59 public and 69 private functions](benchmarks/README.md#repeat-the-mixed-study-of-59-public-and-69-private-functions) · Table E2 and Figure 5 | Repetition counts, steps saved and four example timelines | Separate author archives |
+| [35B, 24 sequence problems](benchmarks/paper_evidence/README.md#live-repetition-stopping) · Table E2 | 48 pairs of live decodes, with stop reasons, steps, times and grades | Author-held programs, prompts and tests |
 
 The 48-problem comparisons share 4,316 test cases. The scripts rebuild those cases from a pinned public source. The three trace files hold 1,056 distinct evaluation records. The 35B records have two verdicts per answer and the 30B records have one, giving 1,632 scored endpoints. A program may recur across records. Treat decoded answers as [untrusted code](SECURITY.md) and use the isolated grader. The repository excludes model weights, private test fixtures and the upstream LeetCode prompt and test corpus.
 

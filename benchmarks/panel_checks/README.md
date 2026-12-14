@@ -1,5 +1,7 @@
 # Donor selection, matrix placement and four-bit benchmark ledgers
 
+For Table 1, the random control matches the number of positions marked by Pythia in each quarter of each training program, counted in Qwen tokens. Each fit answers the same 24 private functions. The [paired grades](donor24.csv.gz) cover 512 and 2,048 tokens. The [supplement](../paper_evidence/supplement.json) gives results at 256 and 1,024 tokens. All four scores come from prefixes of the same answers. The [paper verifier](../paper_evidence/README.md) checks all four rows.
+
 Run `python benchmarks/panel_checks/verify.py` from the package root with NumPy installed. The command verifies the six compressed ledgers against the manifest, prints each arm's unique successes and denominator, and recomputes 69 paired contrasts and confidence intervals from the individual verdicts. The manifest includes the original scorecard and ledger digests plus the available protocol and verification digests.
 
 The three BF16 coding studies use the same anonymous function identifiers. The four-bit 35B sample retains these identifiers for its eight selected functions. The parent answered once per function. Comparisons pair that verdict with each of the three preselected training draws. The binary 70M studies have separate source numbers in their fixed and fresh panels. Each binary parent answered once and the edited states used two training draws.
